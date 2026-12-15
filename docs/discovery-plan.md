@@ -101,3 +101,14 @@ is not a rendering or semantic qualification.
 ## CATALOG-R2D — bounded final discovery and taxonomy consolidation
 
 Revisit all R2C hold occurrences and inspect additional observed Fil Experiments, ee2dev and ascending official collection listings. Record each membership and each identifiable indexed nested composition separately. Add only structurally justified families/specimens; do not infer complete notebook inventory from an index. See [R2D report](final-discovery-r2d.md). Freeze draft IDs for semantic admission; unresolved source cells remain explicit, not treated as covered. Runtime and recipes remain separate waves.
+
+## CATALOG-R3A — bounded closure and first qualification
+
+See [qualification entry](qualification-r3a.md). Reconcile all 14 original and
+37 historical registry sources, check legacy pagination and first-party topics,
+retain source holds by reason, and stop broad discovery unless new semantic
+evidence emerges. Freeze 143 specimen IDs; refine three umbrella family
+descriptions without migration. Record all 60 family and 143 specimen review
+rows. Run structural and overlay validators plus selected cross-record
+predicate prototypes; proceed through typed role/context, selection ambiguity,
+and engine authority gates before admission. No runtime or recipe claim.

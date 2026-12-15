@@ -134,11 +134,13 @@ families:
   plotSupport: to-qualify
 - id: histogram
   group: records
-  name: Histogram
+  name: Univariate Distribution / Histogram / CDF
   semantics:
-    purpose: Describe distributions by ordered, disjoint measurement bins.
-    relations: Bin extent and frequency, proportion or density.
-    qualification: Explicit bin edges, closure and measure; distinguish source samples from prepared bins.
+    purpose: 'Univariate distribution representations: disjoint bins, cumulative threshold functions and
+      unbinned sample ticks.'
+    relations: Bin extent and frequency, cumulative mass at thresholds, or individual sample location.
+    qualification: Expose distinct bin/count/mass/density, prepared CDF/raw ECDF and sample-location subcontracts;
+      no implied bins for CDF or ticks.
   status: candidate
   plotSupport: to-qualify
 - id: box
@@ -152,11 +154,14 @@ families:
   plotSupport: to-qualify
 - id: density
   group: records
-  name: Density / Violin / Ridgeline
+  name: Distribution Shape / Density / Sample Arrangement
   semantics:
-    purpose: Compare probability or occurrence density and distribution shape.
-    relations: Estimated or prepared density curves, contours, areas.
-    qualification: Declare estimator, bandwidth, normalization and sample/summary distinction.
+    purpose: Sample concentration and distribution shape via raw-point arrangements, estimated density
+      or composite summary.
+    relations: Sample position and collision separation; estimated density height or contour; aligned
+      sample/summary layers.
+    qualification: Beeswarm collision offsets are not density values; distinguish sample identity, density
+      units and quantile summaries.
   status: candidate
   plotSupport: to-qualify
 - id: quantile
@@ -279,12 +284,12 @@ families:
   plotSupport: to-qualify
 - id: financial
   group: ordered-series
-  name: Candlestick / OHLC
+  name: Financial Price Movement / OHLC / Renko
   semantics:
-    purpose: Reveal range and open/close movement by market interval.
-    relations: High-low extent and open-close body and direction.
-    qualification: One OHLC observation per period; low <= open/close <= high; explicit time/calendar
-      policy.
+    purpose: 'Ordered price movement: clock/session OHLC and event-driven threshold bricks.'
+    relations: Session high-low and open-close, or ordered fixed-size event-driven price changes.
+    qualification: No elapsed-time inference for Renko; distinct chronology, price basis and reversal
+      contracts.
   status: candidate
   plotSupport: to-qualify
 - id: timeline
