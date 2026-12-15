@@ -172,6 +172,28 @@ def main():
     for kind,sem in [("features","feature"),("holds","hold")]:
         for cap in caps[kind]:
             require(set(cap["occurrenceIds"]) == {r["occurrence_id"] for r in r2 if r["semantic_disposition"]==sem and r["target_id"]==cap["id"]}, "capability evidence cross-reference mismatch")
+    # R2B is an additive evidence overlay; original R1/R2 source rows stay frozen.
+    b = list(csv.DictReader((CAT / "sources/deep-occurrence-review-r2b.tsv").open(encoding="utf-8"), delimiter="\t"))
+    bt = list(csv.DictReader((CAT / "sources/deep-target-review-r2b.tsv").open(encoding="utf-8"), delimiter="\t"))
+    b_by = {r["occurrence_id"]:r for r in b}
+    require(len(b_by)==len(b),"duplicate R2B occurrence")
+    b_new = {r["target_id"] for r in b if r["decision"]=="new"}
+    require({r["prior_occurrence"] for r in b if r["prior_occurrence"]}==set(review_by_id)|set(r2_by_id),"R2B prior coverage")
+    require(sum(bool(r["prior_occurrence"]) for r in b)==len(review)+len(r2),"R2B prior occurrence identity")
+    b_urls = {normalize(r["url"]):r for r in bt}
+    require(len(b_urls)==len(bt)==len({r["target_id"] for r in bt}),"duplicate R2B target")
+    require(all(r["url"].startswith("https://") for r in bt),"invalid R2B target URL")
+    require(all(r["source_id"] in registry_by_id and r["status"]=="draft" and r["rationale"] for r in b),"R2B source/decision missing")
+    require(all(r["decision"] in {"new","existing","feature","hold","native","helper","adjacent-d3"} for r in b),"R2B decision")
+    require(all(not r["target_url"] or normalize(r["target_url"]) in b_urls for r in b),"R2B target coverage")
+    for t in bt:
+        expected={r["occurrence_id"] for r in b if r["target_url"] and normalize(r["target_url"])==normalize(t["url"])}
+        require(set(filter(None,t["occurrence_refs"].split(",")))==expected,"R2B target occurrence linkage")
+    b_caps=read_yaml(CAT / "sources/deep-capabilities-r2b.yaml")
+    for key in ["feature","hold","helper","native","adjacent-d3"]:
+        expected={r["target_id"]:{x["occurrence_id"] for x in b if x["decision"]==key and x["target_id"]==r["target_id"]} for r in b if r["decision"]==key}
+        require({x["id"]:set(x["occurrenceIds"]) for x in b_caps[key]}==expected,"R2B capability linkage")
+    b_ids=set()
     r2_ids=set()
     ids = set()
     observed_refs = {}
@@ -189,7 +211,16 @@ def main():
         require(s["family"] in families, f"unknown family: {sid}")
         require(s["group"] == families[s["family"]]["group"], f"group/family disagreement: {sid}")
         require(path.relative_to(CAT / "specimens").as_posix() == f"{s['group']}/{s['family']}/{sid}.yaml", f"wrong specimen path: {sid}")
-        if v == "0.2.0":
+        if v == "0.2.0" and sid in b_new:
+            b_ids.add(sid)
+            refs=s["inspiration"]["sources"]
+            require(len({x["occurrenceId"] for x in refs})==len(refs),"duplicate R2B specimen source")
+            for ref in refs:
+                row=b_by.get(ref["occurrenceId"])
+                require(row is not None and row["target_id"]==sid and row["source_id"]==ref["sourceId"] and row["source_url"]==ref["sourceUrl"],"R2B specimen source mismatch")
+                require(row["decision"] in {"new","existing"},"R2B specimen source decision mismatch")
+            require({r["occurrence_id"] for r in b if r["target_id"]==sid and r["decision"]=="new"} <= {r["occurrenceId"] for r in refs},"R2B new source mapping missing")
+        elif v == "0.2.0":
             r2_ids.add(sid)
             refs=s["inspiration"]["sources"]
             require(len({x["occurrenceId"] for x in refs}) == len(refs),"duplicate R2 specimen source reference")
@@ -246,7 +277,7 @@ def main():
         require(expected == observed_refs.get(entry["occurrence_id"], set()),
                 f"gallery/specimen cross-reference disagreement: {entry['occurrence_id']}")
     require(set(mapped) <= ids, "R1 references unknown specimen")
-    require(ids - seed - r2_ids <= set(mapped), "R1 new specimen lacks reviewed source")
+    require(ids - seed - r2_ids - b_ids <= set(mapped), "R1 new specimen lacks reviewed source")
     require(set(mapped2) <= ids, "R2 references unknown specimen")
     require(r2_ids <= set(mapped2), "R2 specimen lacks target mapping")
     coverage = read_yaml(CAT / "coverage.yaml")
@@ -261,7 +292,7 @@ def main():
     require(coverage["gallery"]["codeEvidenceOccurrences"] == len(code_rows), "code evidence count")
     require(coverage["gallery"]["codeEvidenceDistinctTargets"] == len({r["notebook_url"] for r in code_rows}), "distinct code-evidence target count")
     require(coverage["gallery"]["dispositions"] == dict(Counter(r["disposition"] for r in review)), "R1 disposition count")
-    require(coverage["specimens"]["r0Seed"] == len(seed) and coverage["specimens"]["r1New"] == len(ids-seed-r2_ids), "R1 specimen count")
+    require(coverage["specimens"]["r0Seed"] == len(seed) and coverage["specimens"]["r1New"] == len(ids-seed-r2_ids-b_ids), "R1 specimen count")
     require(coverage["specimens"]["runtimeQualified"] == coverage["specimens"]["implemented"] == 0,
             "draft catalog must not claim runtime qualification")
     ext=coverage["extendedDiscovery"]
@@ -272,12 +303,31 @@ def main():
     require(ext["rowsWithR1SameTargetURL"] == sum(bool(r["r1_same_target_occurrences"]) for r in r2),"R1 overlap count")
     require(coverage["specimens"]["r2New"]==len(r2_ids),"R2 new specimen count")
     require(ext["communityGalleryExhaustive"] is False and ext["allDistinctChartsCounted"] is False,"R2 must not imply exhaustive community/source chart count")
+    require(b_ids==b_new and coverage["specimens"]["r2bNew"]==len(b_ids),"R2B specimen count")
+    require(all(set(r["target_id"].split(","))<=ids for r in b if r["decision"] in {"existing","new"}),"R2B unknown specimen")
+    deep=coverage["deepDiscovery"]
+    require(deep["targetRows"]==len(bt) and deep["occurrenceRows"]==len(b),"R2B counts")
+    require(deep["byDecision"]==dict(Counter(r["decision"] for r in b)),"R2B decision counts")
+    require(deep["newSpecimenIds"]==sorted(b_ids),"R2B exact new IDs")
+    require(deep["priorTargetURLs"]==sum(bool(t["prior_refs"]) for t in bt),"R2B prior URL count")
+    require(deep["webOpenStatuses"]==dict(Counter(t["open_status"] for t in bt if t["prior_refs"])),"R2B open status counts")
+    require(deep["joVisibleCells"]==sum(r["occurrence_id"].startswith("B-J-") and not r["prior_occurrence"] for r in b),"Jo visible-cell count")
+    require(deep["joPlotOrQQCells"]==sum(r["occurrence_id"].startswith("B-J-") and not r["prior_occurrence"] and r["evidence_level"] in {"live-visible-plot-cell","live-visible-imported-qq-cell"} for r in b),"Jo Plot/QQ count")
+    require(deep["filCollectionOccurrences"]==sum(r["occurrence_id"].startswith("B-F-") for r in b),"Fil membership count")
+    require(deep["filUniqueTargets"]==len({r["target_url"] for r in b if r["occurrence_id"].startswith("B-F-")}),"Fil distinct count")
+    require(deep["r1LiveCodeOccurrences"]==sum(r["occurrence_id"].startswith("B-PG-") and r["evidence_level"].startswith("live-visible-code") for r in b),"R1 live code count")
+    require(deep["r1LiveFailed"]==sum(r["evidence_level"]=="live-http-failure" for r in b),"R1 failed count")
+    require(deep["r1LiveNotAttempted"]==sum(r["evidence_level"]=="live-not-attempted-after-429" for r in b),"R1 pending count")
+    require(deep["exhaustiveNotebookReview"] is False,"R2B cannot claim exhaustive source-code review")
     print(json.dumps({
         "status": "PASS_CATALOG_STRUCTURE",
         "groups": len(groups), "families": len(families),
         "gallery_occurrences": len(gallery), "gallery_sections": len(counts),
         "distinct_gallery_titles": len({e["title"] for e in gallery}),
-        "specimens": len(ids), "r0_seed_specimens": len(seed), "r1_new_specimens": len(ids-seed-r2_ids), "r2_new_specimens":len(r2_ids),
+        "specimens": len(ids), "r0_seed_specimens": len(seed), "r1_new_specimens": len(ids-seed-r2_ids-b_ids), "r2_new_specimens":len(r2_ids),
+        "r2b_new_specimens":len(b_ids),"r2b_target_rows":len(bt),"r2b_occurrence_rows":len(b),"r2b_dispositions":deep["byDecision"],
+        "r2b_r1_live_code_occurrences":deep["r1LiveCodeOccurrences"],"r2b_jo_visible_cells":deep["joVisibleCells"],
+        "r2b_fil_collection_occurrences":deep["filCollectionOccurrences"],"r2b_exhaustive_notebook_review":False,
         "r2_discovery_rows":len(r2), "r2_pinned_documentation_blocks":sum(page_counts.values()),
         "r2_dispositions":ext["byDisposition"],"r2_unique_target_urls_excluding_excerpts":len(prior_urls),
         "r2_community_gallery_exhaustive":False,

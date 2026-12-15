@@ -7,15 +7,17 @@ rendering runtime. All catalog decisions are draft.
 ## Start here
 
 - [Catalog design](docs/catalog-design.md): data group → family → specimen; semantic selection and split rules.
-- [Taxonomy](catalog/taxonomy.yaml): 7 primary data-shape groups and 43 proposed chart families.
+- [Taxonomy](catalog/taxonomy.yaml): 7 primary data-shape groups and 48 proposed chart families.
 - [Official Gallery intake](catalog/sources/plot-gallery.tsv): 221 observed gallery card occurrences, ten sections, provisional family triage.
 - [Official Gallery discovery R1](docs/official-gallery-r1.md): all 221 exact target links and per-card decisions; partial notebook-code evidence.
 - [R1 review ledger](catalog/sources/official-gallery-r1.tsv): dispositions, evidence levels, target IDs and rationales.
 - [Capabilities and holds](catalog/sources/official-gallery-features.yaml): cross-cutting features, unresolved candidates and native routing.
 - [Extended discovery R2](docs/extended-discovery-r2.md): 603 additional evidence occurrences, including 450 pinned API examples; 26 new specimens.
 - [R2 review ledger](catalog/sources/extended-discovery-r2.tsv): source-specific evidence, overlap links and semantic dispositions.
+- [Deep discovery R2B](docs/deep-discovery-r2b.md): 611 linked source targets, all 1,008 evidence occurrences individually classified, 14 new draft specimens; live review partially rate limited.
+- [R2B target ledger](catalog/sources/deep-target-review-r2b.tsv) and [occurrence ledger](catalog/sources/deep-occurrence-review-r2b.tsv).
 - [Source registry](catalog/sources/registry.yaml): staged discovery of all identified source collections.
-- [Specimens](catalog/specimens/): 111 independently authored, schema-governed draft specimens (17 R0 + 68 R1 + 26 R2).
+- [Specimens](catalog/specimens/): 125 independently authored, schema-governed draft specimens (17 R0 + 68 R1 + 26 R2 + 14 R2B).
 - [Rhoe-Graphics alignment](docs/rhoe-alignment.md): prior profile evidence and unresolved boundaries.
 - [Discovery plan](docs/discovery-plan.md): systematic source review and completion gates.
 

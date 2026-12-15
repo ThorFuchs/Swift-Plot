@@ -488,3 +488,49 @@ families:
       radius and area interpretations are distinct.
   status: candidate
   plotSupport: unqualified
+- id: stem-and-leaf
+  group: records
+  name: Stem and Leaf
+  semantics:
+    purpose: Expose exact digital decomposition of numeric samples and distribution.
+    relations: Ordered stems and individual leaves.
+    qualification: Declare radix, leaf unit, signed-value policy and repeated digits.
+  status: candidate
+  plotSupport: unqualified
+- id: model-diagnostic
+  group: records
+  name: Model Diagnostics
+  semantics:
+    purpose: Compare model estimates or discrimination performance against an explicit reference.
+    relations: Reference, measured performance and deviation.
+    qualification: State model, sample population, reference and uncertainty; avoid causal inference.
+  status: candidate
+  plotSupport: unqualified
+- id: uncertainty-frame
+  group: records
+  name: Uncertainty Frames
+  semantics:
+    purpose: Communicate distribution of plausible outcomes with independently sampled frames.
+    relations: Sample outcomes, repeated frame and membership.
+    qualification: Specify probabilistic model, frame semantics, sample size, animation/accessibility
+      policy.
+  status: candidate
+  plotSupport: unqualified
+- id: ternary
+  group: records
+  name: Ternary Composition
+  semantics:
+    purpose: Compare three constrained shares in a common simplex.
+    relations: Three-part composition, barycentric position.
+    qualification: Nonnegative parts sharing a denominator; sum positive or one, fixed vertex identities.
+  status: candidate
+  plotSupport: unqualified
+- id: directional
+  group: records
+  name: Directional Distributions
+  semantics:
+    purpose: Represent magnitudes at physical cyclic bearings.
+    relations: Bearing, periodicity and area or radial position.
+    qualification: Explicit angle convention, units and bin width; 0 and 360 are equivalent.
+  status: candidate
+  plotSupport: unqualified

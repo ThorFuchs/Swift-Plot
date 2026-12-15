@@ -58,6 +58,18 @@ blocks, 26 new drafts, 43 represented families and 111 total specimens. See
 [extended discovery R2](extended-discovery-r2.md) for precise evidence boundaries
 and remaining notebook review.
 
+## CATALOG-R2B — deep notebook and collection review
+
+See [R2B report](deep-discovery-r2b.md). Preserve prior source ledgers and add a target/occurrence overlay.
+All 559 prior target URLs requested individually through the web index. Live review covers six Jo Wood
+notebooks, 58 Fil targets and 140 of 221 Gallery navigations (112 API-code observations).
+14 new specimens; 125 total. Browser rate limitation leaves notebook-level completeness open.
+
+## CATALOG-R2C — remaining notebook and composition evidence
+
+Resume explicitly pending exact targets, inspect hidden/nested charts and hold conditions.
+Avoid claiming Plot-native support for adjacent-only examples; qualify preparation/layout boundaries.
+
 ## CATALOG-R3 — semantic closure
 
 Finalize specimen boundaries, naming and machine-checkable role/data/context
