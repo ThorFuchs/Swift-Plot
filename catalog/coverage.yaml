@@ -1,24 +1,39 @@
 schemaVersion: 0.1.0
 snapshotDate: '2026-12-15'
-status: CATALOG-R0-draft
+status: CATALOG-R1-semantic-discovery-draft-notebook-review-incomplete
 gallery:
   visibleOccurrences: 221
   distinctTitles: 220
   sections: 10
-  readingStatus: gallery-card-only/title triage
+  readingStatus: every occurrence mapped; exact target URL observed; partial code-symbol evidence only
   notebooksExhaustivelyReviewed: false
   otherCollectionsEnumerated: false
+  exactTargetLinks: 221
+  uniqueTargetUrls: 220
+  codeEvidenceOccurrences: 33
+  codeEvidenceDistinctTargets: 32
+  dispositions:
+    existing: 15
+    specimen: 67
+    variant: 86
+    feature: 31
+    hold: 19
+    native: 3
 taxonomy:
   groups: 7
   families: 41
   admittedFamilies: 0
 specimens:
-  draft: 17
+  draft: 85
   implemented: 0
   runtimeQualified: 0
   recipeAuthored: 0
+  r0Seed: 17
+  r1New: 68
+  familiesRepresented: 37
 pending:
-- Complete notebook-level review and exact target URLs.
-- Review triage and split decisions.
-- Enumerate all registered additional sources.
-- Qualify semantic constraints and runtime later.
+- Review every still-unread target at notebook level after rate limit; exact links are observed, not guessed.
+- Resolve explicit holds and native adapter boundaries; review draft parameters and normalized carriers.
+- Enumerate other registered Plot collections beyond this official Gallery.
+- Implement semantic constraint validation, render/runtime qualification, production Liquid recipes and
+  Swift bindings later.

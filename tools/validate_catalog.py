@@ -85,6 +85,37 @@ def main():
         require([int(e["ordinal"]) for e in gallery if e["section"] == section] == list(range(1, counts[section] + 1)),
                 f"non-contiguous section ordinals: {section}")
 
+    with (CAT / "sources" / "official-gallery-r1.tsv").open(encoding="utf-8", newline="") as stream:
+        review = list(csv.DictReader(stream, delimiter="\t"))
+    require(len(review) == len(gallery), "R1 must cover every original occurrence")
+    review_by_id = {r["occurrence_id"]: r for r in review}
+    require(list(review_by_id) == list(by_id), "R1 IDs must exactly match R0 ordered intake")
+    features = read_yaml(CAT / "sources" / "official-gallery-features.yaml")
+    feature_ids = {f["id"] for f in features["features"]}
+    hold_ids = {f["id"] for f in features["holds"]}
+    native_ids = set(features["nativeRouting"])
+    mapped = {}
+    for entry, r in zip(gallery, review):
+        require((r["title"], r["section"]) == (entry["title"], entry["section"]), "R1 title/section changed")
+        require(r["notebook_url"].startswith("https://observablehq.com/@"), "R1 target not a notebook URL")
+        require(r["status"] == "draft" and bool(r["rationale"]), "R1 missing draft rationale")
+        require(r["source_level"] in {"gallery-link-observed", "visible-code-symbols-observed", "same-target-code-observed"}, "invalid source evidence")
+        require(bool(r["plot_symbols"]) == (r["source_level"] != "gallery-link-observed"), "R1 symbols/evidence mismatch")
+        require((int(r["visible_code_cells"]) > 0) == bool(r["plot_symbols"]), "R1 cell/evidence mismatch")
+        d = r["disposition"]
+        if d in {"specimen", "existing", "variant"}:
+            for sid in r["targets"].split(","):
+                mapped.setdefault(sid, set()).add(r["occurrence_id"])
+        else:
+            require(d in {"feature", "hold", "native"}, "unknown disposition")
+            require(r["targets"] in {"feature": feature_ids, "hold": hold_ids, "native": native_ids}[d], "unregistered deferred target")
+    require(review_by_id["PG-005"]["notebook_url"] == review_by_id["PG-205"]["notebook_url"],
+            "duplicate original target must stay explicit")
+    for kind in ("features", "holds"):
+        for feature in features[kind]:
+            expected = {r["occurrence_id"] for r in review if r["targets"] == feature["id"]}
+            require(expected == set(feature["galleryIds"]), f"feature/hold reference mismatch: {feature['id']}")
+    seed = {sid for entry in gallery for sid in entry["seed_specimen_refs"].split(",") if sid}
     ids = set()
     observed_refs = {}
     meta_ok = structural_ok = negative_ok = syntax_ok = 0
@@ -104,8 +135,15 @@ def main():
             require(entry is not None, f"unknown gallery reference: {sid}")
             require(entry["title"] == reference["title"], f"title mismatch: {sid}")
             require(entry["gallery_section_url"] == reference["gallerySectionUrl"], f"section mismatch: {sid}")
-            require(entry["candidate_family"] == s["family"], f"family mismatch: {sid}")
-            observed_refs.setdefault(reference["galleryId"], set()).add(sid)
+            if sid in seed:
+                require(entry["candidate_family"] == s["family"], f"R0 seed family mismatch: {sid}")
+                observed_refs.setdefault(reference["galleryId"], set()).add(sid)
+            else:
+                require(reference["galleryId"] in mapped.get(sid, set()), f"new specimen R1 reference not mapped: {sid}")
+        if sid not in seed:
+            actual = {r["galleryId"] for r in s["inspiration"]["gallery"]}
+            require(actual == mapped.get(sid, set()), f"R1 specimen references incomplete: {sid}")
+            require(s["inspiration"]["notebookUrl"] in {review_by_id[r]["notebook_url"] for r in actual}, f"R1 target URL mismatch: {sid}")
 
         contracts = [
             (s["input"]["dataSchema"], s["example"]["data"]),
@@ -135,20 +173,37 @@ def main():
         expected = set(filter(None, entry["seed_specimen_refs"].split(",")))
         require(expected == observed_refs.get(entry["occurrence_id"], set()),
                 f"gallery/specimen cross-reference disagreement: {entry['occurrence_id']}")
+    require(set(mapped) <= ids, "R1 references unknown specimen")
+    require(ids - seed <= set(mapped), "R1 new specimen lacks reviewed source")
     coverage = read_yaml(CAT / "coverage.yaml")
     require(coverage["taxonomy"]["groups"] == len(groups), "coverage group mismatch")
     require(coverage["taxonomy"]["families"] == len(families), "coverage family mismatch")
     require(coverage["gallery"]["visibleOccurrences"] == len(gallery), "coverage occurrence mismatch")
     require(coverage["gallery"]["distinctTitles"] == len({e["title"] for e in gallery}), "coverage title mismatch")
     require(coverage["specimens"]["draft"] == len(ids), "coverage specimen mismatch")
+    require(coverage["gallery"]["exactTargetLinks"] == len(review), "exact link count")
+    require(coverage["gallery"]["uniqueTargetUrls"] == len({r["notebook_url"] for r in review}), "unique target count")
+    code_rows = [r for r in review if r["source_level"] != "gallery-link-observed"]
+    require(coverage["gallery"]["codeEvidenceOccurrences"] == len(code_rows), "code evidence count")
+    require(coverage["gallery"]["codeEvidenceDistinctTargets"] == len({r["notebook_url"] for r in code_rows}), "distinct code-evidence target count")
+    require(coverage["gallery"]["dispositions"] == dict(Counter(r["disposition"] for r in review)), "R1 disposition count")
+    require(coverage["specimens"]["r0Seed"] == len(seed) and coverage["specimens"]["r1New"] == len(ids-seed), "R1 specimen count")
     require(coverage["specimens"]["runtimeQualified"] == coverage["specimens"]["implemented"] == 0,
-            "R0 must not claim runtime qualification")
+            "draft catalog must not claim runtime qualification")
     print(json.dumps({
         "status": "PASS_CATALOG_STRUCTURE",
         "groups": len(groups), "families": len(families),
         "gallery_occurrences": len(gallery), "gallery_sections": len(counts),
         "distinct_gallery_titles": len({e["title"] for e in gallery}),
-        "specimens": len(ids), "metadata_checks": meta_ok,
+        "specimens": len(ids), "r0_seed_specimens": len(seed), "r1_new_specimens": len(ids-seed),
+        "reviewed_gallery_occurrences": len(review),
+        "exact_gallery_target_urls": len(review),
+        "unique_gallery_target_urls": len({r["notebook_url"] for r in review}),
+        "observed_code_targets": len({r["notebook_url"] for r in code_rows}),
+        "observed_code_occurrences_including_duplicate": len(code_rows),
+        "notebooks_exhaustively_reviewed": False,
+        "dispositions": dict(Counter(r["disposition"] for r in review)),
+        "metadata_checks": meta_ok,
         "fixture_schema_checks": structural_ok, "negative_fixture_checks": negative_ok,
         "javascript_syntax_checks": syntax_ok,
         "javascript_syntax_status": "checked" if node else "skipped_node_unavailable",
