@@ -53,6 +53,11 @@ enumerated item. Repeat discovery sweeps with explicit cut-off dates; "all
 available examples" means all items in the declared source snapshots, not the
 unbounded internet.
 
+R2 snapshot (2026-12-15): 603 additional evidence rows, 450 pinned documentation
+blocks, 26 new drafts, 43 represented families and 111 total specimens. See
+[extended discovery R2](extended-discovery-r2.md) for precise evidence boundaries
+and remaining notebook review.
+
 ## CATALOG-R3 — semantic closure
 
 Finalize specimen boundaries, naming and machine-checkable role/data/context

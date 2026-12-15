@@ -116,13 +116,72 @@ def main():
             expected = {r["occurrence_id"] for r in review if r["targets"] == feature["id"]}
             require(expected == set(feature["galleryIds"]), f"feature/hold reference mismatch: {feature['id']}")
     seed = {sid for entry in gallery for sid in entry["seed_specimen_refs"].split(",") if sid}
+    # R2 adds external provenance without mutating the R0/R1 occurrence ledger.
+    r2_schema = read_json(ROOT / "schema" / "specimen-0.2.0.schema.json")
+    Draft202012Validator.check_schema(r2_schema)
+    with (CAT / "sources" / "extended-discovery-r2.tsv").open(encoding="utf-8", newline="") as stream:
+        r2 = list(csv.DictReader(stream, delimiter="\t"))
+    r2_by_id = {r["occurrence_id"]:r for r in r2}
+    require(len(r2_by_id) == len(r2), "duplicate R2 occurrence ID")
+    registry_by_id = {r["id"]:r for r in registry["sources"]}
+    caps = read_yaml(CAT / "sources" / "extended-capabilities-r2.yaml")
+    cap_ids = {f["id"] for f in caps["features"]}
+    deferred_ids = {f["id"] for f in caps["holds"]}
+    native2 = set(caps["nativeRouting"])
+    from urllib.parse import unquote
+    normalize = lambda u: unquote(u).rstrip("/")
+    old_urls = {}
+    for r in review:
+        old_urls.setdefault(normalize(r["notebook_url"]),[]).append(r["occurrence_id"])
+    prior_urls = {}
+    mapped2 = {}
+    docs = read_yaml(CAT / "sources" / "plot-docs-v0.6.19.yaml")
+    pages = {d["path"]:d for d in docs["pages"]}
+    require(len(pages) == 61, "expected pinned documentation page snapshot")
+    page_counts = Counter()
+    for r in r2:
+        require(r["source_id"] in registry_by_id, "R2 source ID missing from registry")
+        require(r["source_url"].startswith("https://") and r["status"] == "draft" and bool(r["rationale"]), "R2 missing source or decision")
+        if r["target_url"]:
+            require(r["target_url"].startswith("https://"), "R2 target URL invalid")
+        expected = ",".join(old_urls.get(normalize(r["target_url"]),[])) if r["target_url"] else ""
+        require(r["r1_same_target_occurrences"] == expected, "R1 URL cross-reference mismatch")
+        if r["target_url"] and r["record_kind"] != "excerpt":
+            key = normalize(r["target_url"])
+            require(r["r2_prior_same_target"] == prior_urls.get(key,""), "R2 same-target relationship mismatch")
+            prior_urls.setdefault(key,r["occurrence_id"])
+        else:
+            require(not r["r2_prior_same_target"], "excerpt or unlinked block must preserve own identity")
+        if r["evidence_level"] == "pinned-doc-example-block":
+            path = r["source_url"].split("/plot/",1)[1]
+            page_path = "docs/" + path + ".md"
+            require(page_path in pages and r["source_blob_sha"] == pages[page_path]["blob"], "pinned doc blob mismatch")
+            require(r["source_revision"] == "v0.6.19" and "#L" in r["source_locator"], "pinned doc locator missing")
+            page_counts[page_path] += 1
+            require(r["occurrence_id"] == "D-"+path.replace("/","-")+f"-{page_counts[page_path]:03d}", "doc occurrence order mismatch")
+        sem = r["semantic_disposition"]
+        require(r["disposition"] == sem or r["disposition"] == "adjacent-d3", "invalid adjacent disposition")
+        if sem in {"existing-specimen-candidate","new-specimen-candidate"}:
+            mapped2.setdefault(r["target_id"],set()).add(r["occurrence_id"])
+        else:
+            require(sem in {"feature","hold","native"}, "invalid R2 semantic disposition")
+            require(r["target_id"] in {"feature":cap_ids,"hold":deferred_ids,"native":native2}[sem], "unregistered R2 decision")
+    for p,d in pages.items():
+        require(page_counts[p] == d["blockCount"], "documentation example count mismatch")
+    require(sum(page_counts.values()) == docs["observedBlocks"] == 450, "doc snapshot block count")
+    for kind,sem in [("features","feature"),("holds","hold")]:
+        for cap in caps[kind]:
+            require(set(cap["occurrenceIds"]) == {r["occurrence_id"] for r in r2 if r["semantic_disposition"]==sem and r["target_id"]==cap["id"]}, "capability evidence cross-reference mismatch")
+    r2_ids=set()
     ids = set()
     observed_refs = {}
     meta_ok = structural_ok = negative_ok = syntax_ok = 0
     node = shutil.which("node")
     for path in sorted((CAT / "specimens").glob("*/*/*.yaml")):
         s = read_yaml(path)
-        schema_validate(specimen_schema, s)
+        v=s["schemaVersion"]
+        require(v in {"0.1.0","0.2.0"}, "unknown specimen schema version")
+        schema_validate(r2_schema if v=="0.2.0" else specimen_schema, s)
         meta_ok += 1
         sid = s["id"]
         require(sid not in ids, f"duplicate specimen: {sid}")
@@ -130,7 +189,20 @@ def main():
         require(s["family"] in families, f"unknown family: {sid}")
         require(s["group"] == families[s["family"]]["group"], f"group/family disagreement: {sid}")
         require(path.relative_to(CAT / "specimens").as_posix() == f"{s['group']}/{s['family']}/{sid}.yaml", f"wrong specimen path: {sid}")
-        for reference in s["inspiration"]["gallery"]:
+        if v == "0.2.0":
+            r2_ids.add(sid)
+            refs=s["inspiration"]["sources"]
+            require(len({x["occurrenceId"] for x in refs}) == len(refs),"duplicate R2 specimen source reference")
+            for ref in refs:
+                row=r2_by_id.get(ref["occurrenceId"])
+                require(row is not None and row["source_id"]==ref["sourceId"] and row["source_url"]==ref["sourceUrl"],"R2 specimen source mismatch")
+                if ref["role"]=="direct-inspiration":
+                    require(row["target_id"]==sid and row["disposition"]!="adjacent-d3","direct inspiration must map to this specimen")
+                elif ref["role"]=="adjacent-inspiration":
+                    require(row["disposition"]=="adjacent-d3","adjacent inspiration must retain engine boundary")
+            require(mapped2.get(sid,set()) <= {ref["occurrenceId"] for ref in refs},"R2 source mappings missing from specimen")
+            require(any(ref["role"] in {"direct-inspiration","adjacent-inspiration"} for ref in refs),"R2 specimen lacks direct or adjacent source")
+        for reference in s["inspiration"].get("gallery",[]):
             entry = by_id.get(reference["galleryId"])
             require(entry is not None, f"unknown gallery reference: {sid}")
             require(entry["title"] == reference["title"], f"title mismatch: {sid}")
@@ -140,7 +212,7 @@ def main():
                 observed_refs.setdefault(reference["galleryId"], set()).add(sid)
             else:
                 require(reference["galleryId"] in mapped.get(sid, set()), f"new specimen R1 reference not mapped: {sid}")
-        if sid not in seed:
+        if v=="0.1.0" and sid not in seed:
             actual = {r["galleryId"] for r in s["inspiration"]["gallery"]}
             require(actual == mapped.get(sid, set()), f"R1 specimen references incomplete: {sid}")
             require(s["inspiration"]["notebookUrl"] in {review_by_id[r]["notebook_url"] for r in actual}, f"R1 target URL mismatch: {sid}")
@@ -174,7 +246,9 @@ def main():
         require(expected == observed_refs.get(entry["occurrence_id"], set()),
                 f"gallery/specimen cross-reference disagreement: {entry['occurrence_id']}")
     require(set(mapped) <= ids, "R1 references unknown specimen")
-    require(ids - seed <= set(mapped), "R1 new specimen lacks reviewed source")
+    require(ids - seed - r2_ids <= set(mapped), "R1 new specimen lacks reviewed source")
+    require(set(mapped2) <= ids, "R2 references unknown specimen")
+    require(r2_ids <= set(mapped2), "R2 specimen lacks target mapping")
     coverage = read_yaml(CAT / "coverage.yaml")
     require(coverage["taxonomy"]["groups"] == len(groups), "coverage group mismatch")
     require(coverage["taxonomy"]["families"] == len(families), "coverage family mismatch")
@@ -187,15 +261,26 @@ def main():
     require(coverage["gallery"]["codeEvidenceOccurrences"] == len(code_rows), "code evidence count")
     require(coverage["gallery"]["codeEvidenceDistinctTargets"] == len({r["notebook_url"] for r in code_rows}), "distinct code-evidence target count")
     require(coverage["gallery"]["dispositions"] == dict(Counter(r["disposition"] for r in review)), "R1 disposition count")
-    require(coverage["specimens"]["r0Seed"] == len(seed) and coverage["specimens"]["r1New"] == len(ids-seed), "R1 specimen count")
+    require(coverage["specimens"]["r0Seed"] == len(seed) and coverage["specimens"]["r1New"] == len(ids-seed-r2_ids), "R1 specimen count")
     require(coverage["specimens"]["runtimeQualified"] == coverage["specimens"]["implemented"] == 0,
             "draft catalog must not claim runtime qualification")
+    ext=coverage["extendedDiscovery"]
+    require(ext["rows"]==len(r2),"R2 row count")
+    require(ext["bySource"]==dict(Counter(r["source_id"] for r in r2)),"R2 source count")
+    require(ext["byDisposition"]==dict(Counter(r["disposition"] for r in r2)),"R2 dispositions")
+    require(ext["distinctExactTargetURLsExcludingExcerpts"] == len(prior_urls),"R2 exact target count")
+    require(ext["rowsWithR1SameTargetURL"] == sum(bool(r["r1_same_target_occurrences"]) for r in r2),"R1 overlap count")
+    require(coverage["specimens"]["r2New"]==len(r2_ids),"R2 new specimen count")
+    require(ext["communityGalleryExhaustive"] is False and ext["allDistinctChartsCounted"] is False,"R2 must not imply exhaustive community/source chart count")
     print(json.dumps({
         "status": "PASS_CATALOG_STRUCTURE",
         "groups": len(groups), "families": len(families),
         "gallery_occurrences": len(gallery), "gallery_sections": len(counts),
         "distinct_gallery_titles": len({e["title"] for e in gallery}),
-        "specimens": len(ids), "r0_seed_specimens": len(seed), "r1_new_specimens": len(ids-seed),
+        "specimens": len(ids), "r0_seed_specimens": len(seed), "r1_new_specimens": len(ids-seed-r2_ids), "r2_new_specimens":len(r2_ids),
+        "r2_discovery_rows":len(r2), "r2_pinned_documentation_blocks":sum(page_counts.values()),
+        "r2_dispositions":ext["byDisposition"],"r2_unique_target_urls_excluding_excerpts":len(prior_urls),
+        "r2_community_gallery_exhaustive":False,
         "reviewed_gallery_occurrences": len(review),
         "exact_gallery_target_urls": len(review),
         "unique_gallery_target_urls": len({r["notebook_url"] for r in review}),
