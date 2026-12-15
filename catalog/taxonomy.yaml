@@ -630,3 +630,23 @@ families:
     qualification: Integer counts, subset bounded by group, bounded glyph rendering.
   status: candidate
   plotSupport: unqualified
+-
+  id: "sequence-logo"
+  group: "ordered-series"
+  name: "Sequence Logos"
+  semantics:
+    purpose: "Reveal distributions of symbols at aligned ordered positions; conserved and variable positions."
+    relations: "Position, symbol identity, normalized frequency or explicitly defined information content through glyph height."
+    qualification: "Common alignment and alphabet; denominator and glyph geometry authority; no implicit entropy model."
+  status: "candidate"
+  plotSupport: "unqualified"
+-
+  id: "flow-network"
+  group: "graphs"
+  name: "Weighted Flow Networks"
+  semantics:
+    purpose: "Show directed quantitative transfers, merging and branching on a weighted graph."
+    relations: "Graph incidence, direction, edge width proportional to flow, internal balance."
+    qualification: "Explicit endpoints, common unit, balance/loss policy and layout authority; DAG-only initial specimen."
+  status: "candidate"
+  plotSupport: "unqualified"

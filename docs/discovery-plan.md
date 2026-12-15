@@ -97,3 +97,7 @@ is not a rendering or semantic qualification.
 - Referenced Gallery IDs/title/section and family consistency checked.
 - Syntax-check original example JavaScript when Node is available.
 - Explicitly record not-run for engine execution and no-authored recipe.
+
+## CATALOG-R2D — bounded final discovery and taxonomy consolidation
+
+Revisit all R2C hold occurrences and inspect additional observed Fil Experiments, ee2dev and ascending official collection listings. Record each membership and each identifiable indexed nested composition separately. Add only structurally justified families/specimens; do not infer complete notebook inventory from an index. See [R2D report](final-discovery-r2d.md). Freeze draft IDs for semantic admission; unresolved source cells remain explicit, not treated as covered. Runtime and recipes remain separate waves.
