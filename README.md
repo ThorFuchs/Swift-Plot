@@ -54,3 +54,7 @@ The R3A qualification scripts check the review overlay and selected semantic pre
 The repository uses Apache-2.0. Upstream notebook titles and links are
 bibliographic references; no notebooks, upstream data, chart images or example
 programs are vendored as part of this catalog.
+
+### X01 cross-engine gallery discovery
+
+[Separate cross-engine inventory and Rhoe Graphics reconciliation](docs/cross-engine-gallery-x01.md): 501 example observations from seven engines, all source-pinned, with a primary semantic classification or explicit scope disposition. This does not admit any new Plot specimen or Story/Board projection.
