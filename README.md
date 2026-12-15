@@ -21,6 +21,7 @@ rendering runtime. All catalog decisions are draft.
 - [Final discovery and taxonomy consolidation R2D](docs/final-discovery-r2d.md): 26 prior holds, 85 observed collection memberships, 28 identifiable nested compositions, 2 new families and 3 additional draft specimens; bounded review, source holds remain.
 - [R2D evidence ledger](catalog/sources/final-discovery-r2d.tsv).
 - [R3A qualification entry](docs/qualification-r3a.md): bounded discovery closure, complete family/specimen review overlay and first selected cross-record predicate qualification.
+- [R3A.1 structural ontology refinement](docs/structural-ontology-r3a1.md): ten proposed semantic data models, all 143 stable specimen bindings, separate named-role framework candidates.
 - [Source registry](catalog/sources/registry.yaml): staged discovery of all identified source collections.
 - [Specimens](catalog/specimens/): 143 independently authored, schema-governed draft specimens (17 R0 + 68 R1 + 26 R2 + 14 R2B + 15 R2C + 3 R2D).
 - [Rhoe-Graphics alignment](docs/rhoe-alignment.md): prior profile evidence and unresolved boundaries.
@@ -40,6 +41,7 @@ python3 -m pip install -r requirements-catalog.txt
 python3 tools/validate_catalog.py
 python3 tools/validate_qualification_r3a.py
 python3 tools/qualify_semantics_r3a.py
+python3 tools/validate_ontology_r3a1.py
 ```
 
 With Node available, the validator additionally syntax-checks the fixed

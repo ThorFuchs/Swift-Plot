@@ -256,3 +256,32 @@ qualificationR3A:
   fullSemanticAdmission: false
   runtimeQualified: false
   recipesAuthored: false
+structuralOntologyR3A1:
+  status: proposed-not-admitted
+  semanticModels: 10
+  specimenBindings: 143
+  originalScopeSpecimens: 109
+  originalScopeFamilies: 42
+  stableFamilies: 60
+  modelFamilyPlacements: 68
+  multiModelFamilies: 7
+  byModel:
+    keyed-measures: 25
+    sample-populations: 30
+    multivariate-observations: 13
+    indexed-series: 35
+    indexed-grids: 5
+    role-structured: 2
+    trees: 6
+    graphs: 4
+    geography: 15
+    fields: 8
+  separateRoleProfileCandidates: 3
+  positiveRoleAndCardinalityCases: 15
+  schemaNegativeCases: 8
+  schemaValidSemanticNegativeCases: 7
+  legacyTaxonomyMigrated: false
+  legacySpecimensChanged: 0
+  productionAdmitted: 0
+  renderingExecuted: false
+  carrierAdaptersImplemented: false

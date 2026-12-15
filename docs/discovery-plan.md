@@ -112,3 +112,12 @@ descriptions without migration. Record all 60 family and 143 specimen review
 rows. Run structural and overlay validators plus selected cross-record
 predicate prototypes; proceed through typed role/context, selection ambiguity,
 and engine authority gates before admission. No runtime or recipe claim.
+
+## CATALOG-R3A.1 — structural ontology refinement
+
+See [R3A.1](structural-ontology-r3a1.md). Separate carrier, semantic data model,
+family/specimen and normalized realization. Introduce a proposed ten-model
+index with exact coverage of all 143 unchanged specimens and 60 stable families.
+Distinguish data-defined entity cardinality from framework slot identity and
+payload multiplicity. Draft SWOT, growth/share and Venn role contracts separately
+from the Plot inventory. Complete typed data roles in R3B before admission.
