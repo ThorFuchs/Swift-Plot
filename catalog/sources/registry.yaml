@@ -167,6 +167,66 @@ sources:
   observedCount: 6
   notes: All six linked notebook headings and visible editor cells enumerated. Hidden cells, revisions
     and chart runtime are not certified.
+- id: r2c-splom
+  url: https://observablehq.com/@fil/plot-splom
+  scope: Fil scatterplot matrix; legacy indexed code excerpts show pairwise facets, normalized coordinates
+    and optional diagonal distributions.
+  status: indexed-excerpts-or-adjacent-documentation
+  observedCount: 1
+  notes: References only; indexed code symbols and original semantic interpretation. No upstream code
+    or data copied.
+- id: r2c-line-doc
+  url: https://github.com/observablehq/plot/blob/main/docs/marks/line.md
+  scope: Related current line documentation maps varying stroke to exact notebook link; prior pinned v0.6.19
+    block is stronger revision evidence.
+  status: indexed-excerpts-or-adjacent-documentation
+  observedCount: 1
+  notes: References only; indexed code symbols and original semantic interpretation. No upstream code
+    or data copied.
+- id: r2c-ridge-kit
+  url: https://observablehq.github.io/notebook-kit/ex/d3/ridgeline
+  scope: D3 adjacent time-series ridge example; no native Plot proof.
+  status: indexed-excerpts-or-adjacent-documentation
+  observedCount: 1
+  notes: References only; indexed code symbols and original semantic interpretation. No upstream code
+    or data copied.
+- id: r2c-treemap-doc
+  url: https://d3js.org/d3-hierarchy/treemap
+  scope: D3 hierarchy geometry authority; no native Plot layout proof.
+  status: indexed-excerpts-or-adjacent-documentation
+  observedCount: 1
+  notes: References only; indexed code symbols and original semantic interpretation. No upstream code
+    or data copied.
+- id: r2c-pack-doc
+  url: https://d3js.org/d3-hierarchy/pack
+  scope: D3 circle-pack geometry authority; no native Plot layout proof.
+  status: indexed-excerpts-or-adjacent-documentation
+  observedCount: 1
+  notes: References only; indexed code symbols and original semantic interpretation. No upstream code
+    or data copied.
+- id: r2c-stat-summary
+  url: https://observablehq.com/@ee2dev/distributions-and-summary-statistics-a-collection-of-plot
+  scope: 'Two individually identifiable indexed compositions: sample ticks with range and mean; grouped
+    maximum bars. Full notebook not enumerated.'
+  status: indexed-excerpts-or-adjacent-documentation
+  observedCount: 2
+  notes: References only; indexed code symbols and original semantic interpretation. No upstream code
+    or data copied.
+- id: r2c-traffic-fork
+  url: https://observablehq.com/d/69f7b7e2197cd519
+  scope: Related fork shows location-grouped observations plus median; pinned features/transforms block
+    corroborates intended original.
+  status: indexed-excerpts-or-adjacent-documentation
+  observedCount: 1
+  notes: References only; indexed code symbols and original semantic interpretation. No upstream code
+    or data copied.
+- id: r2c-delaunay-doc
+  url: https://observablehq.com/plot/marks/delaunay
+  scope: Delaunay/Voronoi primitive. Geographic map projection does not establish spherical-distance computation.
+  status: indexed-excerpts-or-adjacent-documentation
+  observedCount: 1
+  notes: References only; indexed code symbols and original semantic interpretation. No upstream code
+    or data copied.
 gallerySectionCounts:
   dot-image-text: 38
   bar-cell-rect: 47
