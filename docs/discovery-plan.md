@@ -1,0 +1,82 @@
+# Phased discovery and admission plan
+
+## CATALOG-R0 — establish custody and language
+
+- Freeze the 10-section observed official Gallery card inventory, preserving
+  occurrence identity even when a title is repeated.
+- Create draft primary data-shape groups and chart families with semantic purpose.
+- Triage every card by title and visible preview: candidate family, orthogonal
+  feature, or specialized review. These are hypotheses, not reviewed profiles.
+- Establish metadata and input schema contracts, then use a representative
+  first 17 specimens to test the split rule.
+- Keep additional source collections registered for later sweeps.
+
+## CATALOG-R1 — systematic official Gallery review
+
+Work in bounded batches by gallery section (dot/image/text, bars/cells/rects,
+areas/lines, rules/ticks, geo, arrow/link/tree/vector, contour/raster/density,
+axes, Delaunay/Voronoi, interactions). For **each** occurrence:
+
+1. Verify and record exact target notebook URL, source access date, title, source
+   author and applicable notebook license if available. R0 uses gallery section
+   locators when exact notebook targets have not yet been verified.
+2. Inspect rendered example and associated technical notes. Distinguish reading
+   the card from reading the notebook and API docs.
+3. Determine source shape, semantic goals, visual channels, derivations,
+   dependencies, constraints, failure modes, and similarity to catalog IDs.
+4. Disposition: add a family; add a specimen; map to existing specimen;
+   parameter/feature; domain fixture; outside scope; hold with reason. Every
+   card must eventually have a definite reason and exact target URL or explicit
+   unavailable source evidence.
+5. For each newly proposed specimen, author a separate YAML with strict
+   normalized data/context/parameters schema and synthetic fixture; optionally
+   write an original API sketch. Do not copy notebook source or data.
+6. Reconcile cross-section duplicates (the same title does not prove identity),
+   refine family definitions and validate the catalog. Review decisions before
+   promoting any draft to accepted.
+
+R0's 221 occurrences are inventoried and title-triaged, not exhaustively
+notebook-reviewed. Separately located illustrative notebook URLs are recorded for some seed
+specimens; the intake uses the exact gallery section URL and title pending
+individual target verification.
+No claim of a final count of all possible charts or all online examples is made.
+
+## CATALOG-R2 — expand the source universe
+
+Work through the registered Plot Examples Collection, API docs (all marks and
+transforms, then features), and the thematic Jo Wood galleries. Add new
+first-party or independently useful collections through a registry row with
+scope, access date, license context and progress. Dedupe cross-source by
+verified target/revision, not title alone. Treat D3-only examples as adjacent
+evidence, not Plot capability proof. Record a terminal disposition for every
+enumerated item. Repeat discovery sweeps with explicit cut-off dates; "all
+available examples" means all items in the declared source snapshots, not the
+unbounded internet.
+
+## CATALOG-R3 — semantic closure
+
+Finalize specimen boundaries, naming and machine-checkable role/data/context
+contracts. Cross-reference the Graphics profile evidence without asserting
+unaccepted Core types. Qualify source preparation and statistical rules.
+Review prerequisites, unavailable capabilities and duplicate API sketches.
+Only then stabilize the first selected release catalog.
+
+## Later implementation (not authorized by R0)
+
+Define Liquid recipes separately, pin dependency and runtime version,
+validate HTML/SVG output, fonts, deterministic rendering, offline bundling,
+accessibility and representative fixtures. Record actual test evidence before
+marking any specimen implemented or qualified. The JavaScript syntax check
+is not a rendering or semantic qualification.
+
+## First-wave acceptance checks
+
+- 221 unique occurrence IDs with exact section counts and no missing target
+  family references; repeated gallery titles deliberately not collapsed.
+- Seven uniquely identified groups and 41 uniquely identified candidate
+  families; all family/group relations valid.
+- 17 draft specimen files under their canonical paths; structurally valid
+  YAML, Draft 2020-12 metadata, data/context/parameters schemas and examples.
+- Referenced Gallery IDs/title/section and family consistency checked.
+- Syntax-check original example JavaScript when Node is available.
+- Explicitly record not-run for engine execution and no-authored recipe.

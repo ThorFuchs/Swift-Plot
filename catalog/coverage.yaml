@@ -1,0 +1,24 @@
+schemaVersion: 0.1.0
+snapshotDate: '2026-12-15'
+status: CATALOG-R0-draft
+gallery:
+  visibleOccurrences: 221
+  distinctTitles: 220
+  sections: 10
+  readingStatus: gallery-card-only/title triage
+  notebooksExhaustivelyReviewed: false
+  otherCollectionsEnumerated: false
+taxonomy:
+  groups: 7
+  families: 41
+  admittedFamilies: 0
+specimens:
+  draft: 17
+  implemented: 0
+  runtimeQualified: 0
+  recipeAuthored: 0
+pending:
+- Complete notebook-level review and exact target URLs.
+- Review triage and split decisions.
+- Enumerate all registered additional sources.
+- Qualify semantic constraints and runtime later.

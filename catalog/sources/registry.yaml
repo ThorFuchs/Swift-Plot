@@ -1,0 +1,100 @@
+schemaVersion: 0.1.0
+snapshotDate: '2026-12-15'
+engineVersion: 0.6.19
+scope: Known discovery sources, not an exhaustive internet inventory.
+sources:
+- id: official-gallery
+  url: https://observablehq.com/@observablehq/plot-gallery
+  scope: Official first-party snapshot
+  status: cards-inventoried
+  observedCount: 221
+  notes: Ten sections; exact targets still require verification.
+- id: plot-example-collection
+  url: https://observablehq.com/@observablehq/-/collection/plot-examples
+  scope: Examples and real-world techniques
+  status: registered
+  observedCount: null
+  notes: Collection enumeration pending.
+- id: api-marks
+  url: https://observablehq.github.io/plot/features/marks
+  scope: All documented mark families and nested examples
+  status: registered
+  observedCount: null
+  notes: 30 documentation mark headings; enumerate individual examples separately.
+- id: api-transforms
+  url: https://observablehq.github.io/plot/features/transforms
+  scope: Transforms and derived representations
+  status: registered
+  observedCount: null
+  notes: 15 sidebar transform headings; enumerate individual examples separately.
+- id: api-index
+  url: https://observablehq.github.io/plot/api
+  scope: Complete documented API index
+  status: registered
+  observedCount: null
+  notes: Use for capability checks rather than chart-type counts.
+- id: jo-wood-scatter
+  url: https://observablehq.com/@jwolondon/plot-gallery-scatter
+  scope: Thematic community gallery
+  status: registered
+  observedCount: null
+  notes: Individual examples and licenses pending.
+- id: jo-wood-bar
+  url: https://observablehq.com/@jwolondon/plot-gallery-bar
+  scope: Thematic community gallery
+  status: registered
+  observedCount: null
+  notes: Individual examples and licenses pending.
+- id: jo-wood-line
+  url: https://observablehq.com/@jwolondon/plot-gallery-line
+  scope: Thematic community gallery
+  status: registered
+  observedCount: null
+  notes: Individual examples and licenses pending.
+- id: jo-wood-area
+  url: https://observablehq.com/@jwolondon/plot-gallery-area
+  scope: Thematic community gallery
+  status: registered
+  observedCount: null
+  notes: Individual examples and licenses pending.
+- id: jo-wood-distribution
+  url: https://observablehq.com/@jwolondon/plot-gallery-distribution
+  scope: Thematic community gallery
+  status: registered
+  observedCount: null
+  notes: Individual examples and licenses pending.
+- id: jo-wood-radial
+  url: https://observablehq.com/@jwolondon/plot-gallery-radial
+  scope: Thematic community gallery
+  status: registered
+  observedCount: null
+  notes: Individual examples and licenses pending.
+- id: community-gallery-announcement
+  url: https://talk.observablehq.com/t/gallery-of-plot-examples-with-observable-2-0/10791
+  scope: Provenance for community gallery links
+  status: reference
+  observedCount: null
+  notes: Not itself a chart inventory.
+- id: notebook-kit-gallery
+  url: https://observablehq.github.io/notebook-kit/gallery
+  scope: Mixed Plot/D3 gallery
+  status: registered
+  observedCount: null
+  notes: Separate Plot capability proof from D3-only examples.
+- id: notebook-license-policy
+  url: https://observablehq.github.io/documentation/collaboration/licenses
+  scope: Notebook reuse guidance
+  status: reference
+  observedCount: null
+  notes: Notebook licensing is separate from the Plot engine license.
+gallerySectionCounts:
+  dot-image-text: 38
+  bar-cell-rect: 47
+  area-line: 46
+  rule-tick: 7
+  geo: 17
+  arrow-link-tree-vector: 13
+  contour-raster-density: 22
+  axes-and-legends-: 7
+  delaunay-voronoi: 7
+  tips-and-interactions: 17
