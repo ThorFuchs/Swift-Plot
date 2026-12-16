@@ -58,3 +58,8 @@ programs are vendored as part of this catalog.
 ### X01 cross-engine gallery discovery
 
 [Separate cross-engine inventory and Rhoe Graphics reconciliation](docs/cross-engine-gallery-x01.md): 501 example observations from seven engines, all source-pinned, with a primary semantic classification or explicit scope disposition. This does not admit any new Plot specimen or Story/Board projection.
+
+### X02 seven role-structured reference contracts
+
+[Bounded role-contract qualification](docs/role-contract-qualification-x02.md):
+three unchanged R3A.1 contracts, four additional sidecar candidates, 146 executable cases, 21 direct Gallery family observations and five mechanism-only neighbors. The 143 Plot specimens remain unchanged. Run `python3 tools/validate_role_contracts_x02.py`. No production admission, renderer, source adapter or layout solver is implied.
