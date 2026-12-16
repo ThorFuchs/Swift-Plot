@@ -63,3 +63,8 @@ programs are vendored as part of this catalog.
 
 [Bounded role-contract qualification](docs/role-contract-qualification-x02.md):
 three unchanged R3A.1 contracts, four additional sidecar candidates, 146 executable cases, 21 direct Gallery family observations and five mechanism-only neighbors. The 143 Plot specimens remain unchanged. Run `python3 tools/validate_role_contracts_x02.py`. No production admission, renderer, source adapter or layout solver is implied.
+
+### X03A engine portfolio checkpoint
+
+[Engine portfolio and realization architecture](docs/engine-portfolio-x03a.md):
+all seven Gallery engine packages, Plot, native Temporal Graphics, planned standalone Cartography (D3 Geo + Natural Earth), and explicitly deferred Penrose. Swift-Diagrams and Swift-VectorKit are separate infrastructure. Run `python3 tools/validate_engine_portfolio_x03a.py`.
