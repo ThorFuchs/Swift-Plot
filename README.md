@@ -80,3 +80,9 @@ were matched path-for-path and blob-for-blob to X01. KaTeX/typesetting and Penro
 are outside active scope; their historical evidence remains unchanged. Cartography
 is planned and has no current specimens. Run `python3 tools/validate_unified_x04.py`.
 This does not admit any engine or external profile data contract.
+
+### X05 cartography and color graphics extension (current design catalogue)
+
+[Unified X05 extension](docs/unified-catalog-x05.md) · [merged taxonomy](catalog/unified-x05/taxonomy.yaml) · [merged profile index](catalog/unified-x05/profiles.tsv) · [active scope](catalog/unified-x05/active-engine-scope.yaml) · [Color Graphics design](docs/color-graphics-x05.md).
+
+12 semantic models, 117 family IDs and 287 semantic profiles. The 730 X04 source/fixture records remain unchanged; X05 adds a source-pinned crosswalk of 27 Cartography design recipes and 15 illustrative declarations, plus ten Color-native profiles (eight prior Rhoe candidates and two semantic-role extensions). No new rendered specimens, engine binding, catalog resource admission or runtime qualification. X04 remains the frozen evidence census. Run `python3 tools/validate_unified_x05.py` for metadata consistency.
