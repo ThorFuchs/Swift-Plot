@@ -81,8 +81,14 @@ are outside active scope; their historical evidence remains unchanged. Cartograp
 is planned and has no current specimens. Run `python3 tools/validate_unified_x04.py`.
 This does not admit any engine or external profile data contract.
 
-### X05 cartography and color graphics extension (current design catalogue)
+### X05 cartography and color graphics extension (historical snapshot)
 
 [Unified X05 extension](docs/unified-catalog-x05.md) · [merged taxonomy](catalog/unified-x05/taxonomy.yaml) · [merged profile index](catalog/unified-x05/profiles.tsv) · [active scope](catalog/unified-x05/active-engine-scope.yaml) · [Color Graphics design](docs/color-graphics-x05.md).
 
 12 semantic models, 117 family IDs and 287 semantic profiles. The 730 X04 source/fixture records remain unchanged; X05 adds a source-pinned crosswalk of 27 Cartography design recipes and 15 illustrative declarations, plus ten Color-native profiles (eight prior Rhoe candidates and two semantic-role extensions). No new rendered specimens, engine binding, catalog resource admission or runtime qualification. X04 remains the frozen evidence census. Run `python3 tools/validate_unified_x05.py` for metadata consistency.
+
+### X06 unified visualization scope baseline (current design catalogue)
+
+[Scope and semantic qualification](docs/unified-catalog-x06.md) · [taxonomy](catalog/unified-x06/taxonomy.yaml) · [models](catalog/unified-x06/models.tsv) · [families](catalog/unified-x06/families.tsv) · [profiles](catalog/unified-x06/profiles.tsv) · [engine scope](catalog/unified-x06/active-engine-scope.yaml) · [supplemental specimens](catalog/unified-x06/supplemental-specimens.tsv).
+
+10 engine scopes, 12 semantic models, 122 distinct family IDs (130 scoped placements), 294 semantic profiles and 13 auxiliary placements. All 730 historical source/fixture records are preserved; 200 supplemental source-defined references track Color R1 and the Temporal parallel branch without claiming rendered admission. Stable qualified selector: model/family/profile. Icons, flags, fonts and other non-visualization asset libraries are out of scope. Run `python3 tools/validate_unified_x06.py` for metadata checks; no new runtime, build or render qualification.
