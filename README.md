@@ -68,3 +68,15 @@ three unchanged R3A.1 contracts, four additional sidecar candidates, 146 executa
 
 [Engine portfolio and realization architecture](docs/engine-portfolio-x03a.md):
 all seven Gallery engine packages, Plot, native Temporal Graphics, planned standalone Cartography (D3 Geo + Natural Earth), and explicitly deferred Penrose. Swift-Diagrams and Swift-VectorKit are separate infrastructure. Run `python3 tools/validate_engine_portfolio_x03a.py`.
+
+### X04 unified visualization catalogue
+
+[Unified catalogue powerwave](docs/unified-catalog-x04.md) · [active scope](catalog/unified-x04/active-engine-scope.yaml) · [three-level taxonomy](catalog/unified-x04/taxonomy.yaml) · [profile index](catalog/unified-x04/profiles.tsv).
+
+11 candidate semantic models, 109 family IDs, 267 conceptual semantic profile
+placements and 730 source/fixture records (627 curated + 40 committed native
+references + 63 source-defined native cases). All six existing package catalogues
+were matched path-for-path and blob-for-blob to X01. KaTeX/typesetting and Penrose
+are outside active scope; their historical evidence remains unchanged. Cartography
+is planned and has no current specimens. Run `python3 tools/validate_unified_x04.py`.
+This does not admit any engine or external profile data contract.
