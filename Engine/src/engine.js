@@ -7,9 +7,10 @@
 import * as Plot from "@observablehq/plot";
 import {color as d3color} from "d3";
 
-// Swift-DiagramKit's shared DOM (DiagramKitWeb/dom.js), loaded into the context before this script.
+// Swift-DiagramKit's browser surface (DiagramKitWeb dom.js and canvas.js), loaded before this script.
+// Plot takes the document as an option, so no globals are installed; canvases serve ramps and rasters.
 const DOM = globalThis.DiagramKitDOM;
-if (!DOM) throw new Error("DiagramKitDOM is missing: load DiagramKitWeb's dom.js first");
+if (!DOM || !DOM.createCanvas) throw new Error("DiagramKitDOM is missing: load DiagramKitWeb's dom.js and canvas.js first");
 // Plot fills canvases with any CSS color; d3 parses them all.
 DOM.parseColor = (value) => {
   const c = d3color(value);

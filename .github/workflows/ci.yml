@@ -14,7 +14,7 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
-  # The Swift-DiagramKit release whose dom.js the engine runs on; keep in step with Package.swift.
+  # The Swift-DiagramKit release whose browser surface (DiagramKitWeb scripts) the engine runs on; keep in step with Package.swift.
   DIAGRAMKIT_REF: 0.3.0
 
 jobs:
@@ -43,7 +43,7 @@ jobs:
       - name: Test the engine in a bare context
         working-directory: Engine
         env:
-          DIAGRAMKIT_DOM: ${{ github.workspace }}/.diagramkit/Sources/DiagramKitWeb/Resources/dom.js
+          DIAGRAMKIT_WEB: ${{ github.workspace }}/.diagramkit/Sources/DiagramKitWeb/Resources
         run: npm test
 
   catalog:

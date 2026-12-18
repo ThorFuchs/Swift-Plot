@@ -34,8 +34,9 @@ build`), pinned by `Engine/package-lock.json` and recorded in
 [Licenses/THIRD-PARTY.md](Licenses/THIRD-PARTY.md).
 
 Tests: `swift test` (macOS), and `cd Engine && npm test` runs the bundle in a
-bare Node context with Swift-DiagramKit's `dom.js` (set `DIAGRAMKIT_DOM` if it
-isn't checked out next to this repository). Releases: a pull request that
+bare Node context with Swift-DiagramKit's DiagramKitWeb scripts (set
+`DIAGRAMKIT_WEB` to their folder if Swift-DiagramKit isn't checked out next to
+this repository). Releases: a pull request that
 changes `VERSION` tags the release when merged.
 
 ## Catalog
