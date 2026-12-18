@@ -14,12 +14,11 @@ let package = Package(
         .library(name: "Plot", targets: ["Plot"]),
     ],
     dependencies: [
-        .package(url: "https://github.com/ThorFuchs/Swift-DiagramKit.git", from: "0.1.0"),
+        .package(url: "https://github.com/ThorFuchs/Swift-DiagramKit.git", from: "0.2.0"),
     ],
     targets: [
         .target(name: "Plot", dependencies: [
             .product(name: "DiagramKitWeb", package: "Swift-DiagramKit"),
-            .product(name: "DiagramKitVector", package: "Swift-DiagramKit"),
         ]),
         .testTarget(name: "PlotTests", dependencies: ["Plot"]),
     ],
