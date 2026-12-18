@@ -9,8 +9,11 @@ rendering runtime. All catalog decisions are draft.
 - [Catalog design](docs/catalog-design.md): data group → family → specimen; semantic selection and split rules.
 - [Taxonomy](catalog/taxonomy.yaml): 7 primary data-shape groups and 41 proposed chart families.
 - [Official Gallery intake](catalog/sources/plot-gallery.tsv): 221 observed gallery card occurrences, ten sections, provisional family triage.
+- [Official Gallery discovery R1](docs/official-gallery-r1.md): all 221 exact target links and per-card decisions; partial notebook-code evidence.
+- [R1 review ledger](catalog/sources/official-gallery-r1.tsv): dispositions, evidence levels, target IDs and rationales.
+- [Capabilities and holds](catalog/sources/official-gallery-features.yaml): cross-cutting features, unresolved candidates and native routing.
 - [Source registry](catalog/sources/registry.yaml): staged discovery of all identified source collections.
-- [Specimens](catalog/specimens/): 17 independently authored, schema-governed first specimens.
+- [Specimens](catalog/specimens/): 85 independently authored, schema-governed draft specimens (17 R0 + 68 R1).
 - [Rhoe-Graphics alignment](docs/rhoe-alignment.md): prior profile evidence and unresolved boundaries.
 - [Discovery plan](docs/discovery-plan.md): systematic source review and completion gates.
 
