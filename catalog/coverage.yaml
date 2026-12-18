@@ -1,6 +1,6 @@
 schemaVersion: 0.1.0
 snapshotDate: '2026-12-15'
-status: CATALOG-R2-expanded-discovery-draft-partial-notebook-review
+status: CATALOG-R2B-deep-discovery-draft-partial-notebook-review
 gallery:
   visibleOccurrences: 221
   distinctTitles: 220
@@ -21,26 +21,25 @@ gallery:
     native: 3
 taxonomy:
   groups: 7
-  families: 43
+  families: 48
   admittedFamilies: 0
 specimens:
-  draft: 111
+  draft: 125
   implemented: 0
   runtimeQualified: 0
   recipeAuthored: 0
   r0Seed: 17
   r1New: 68
-  familiesRepresented: 43
+  familiesRepresented: 48
   r2New: 26
+  r2bNew: 14
 pending:
-- Review remaining R1 notebooks (188 unique targets lacked code-symbol evidence).
-- Enumerate all individual charts within the six Jo Wood 2.0 notebooks and nested example collections;
-  excerpt rows are partial.
-- Review exact rendering, semantics, source adapters and notebook engine/derivation for all collection-level
-  candidates.
-- Resolve held capabilities and separate native engine routing.
-- Implement semantic constraint validation, render/runtime qualification, production Liquid recipes and
-  Swift bindings later.
+- Resume 81 unattempted and 26 failed R1 browser targets after HTTP 429; two redirected/no-code cases
+  also require review. Exact code and revision identity not asserted for redirects.
+- Review all indexed-shell-only targets, hidden/editor cells, related notebook revisions and collection
+  nesting; 559 target URLs were individually opened in web index, not all source code accessible.
+- Resolve explicit holds, refine semantic predicates and runtime qualification; no Liquid or Swift implementation
+  in discovery.
 extendedDiscovery:
   rows: 603
   pinnedDocumentationPages: 61
@@ -73,3 +72,49 @@ extendedDiscovery:
   communityGalleryExhaustive: false
   nestedCollectionsExhaustive: false
   allDistinctChartsCounted: false
+deepDiscovery:
+  priorTargetURLs: 559
+  targetRows: 611
+  occurrenceRows: 1008
+  priorOccurrenceRows: 824
+  joVisibleCells: 112
+  joPlotOrQQCells: 88
+  filCollectionOccurrences: 72
+  filUniqueTargets: 58
+  filVisibleCodeTargets: 56
+  filPlotSymbolTargets: 45
+  r1LiveAttempted: 140
+  r1LiveCodeOccurrences: 112
+  r1LiveFailed: 26
+  r1LiveNoCode: 2
+  r1LiveNotAttempted: 81
+  r1ExactURLSequenceFNV1a: 43659e64
+  webOpenStatuses:
+    dynamic-shell: 446
+    indexed-page-no-engine-code: 44
+    indexed-code-excerpt: 67
+    unavailable: 2
+  byDecision:
+    existing: 595
+    feature: 221
+    new: 17
+    hold: 72
+    native: 8
+    adjacent-d3: 71
+    helper: 24
+  newSpecimenIds:
+  - category-change-arrow
+  - directional-frequency-rose
+  - directional-line-profile
+  - empirical-cdf
+  - empirical-theoretical-density
+  - hypothetical-outcome-swarm
+  - image-beeswarm
+  - rectangular-binned-bubble
+  - renko-price-chart
+  - residual-over-time
+  - roc-curve
+  - seasonal-cycle-plot
+  - stem-and-leaf
+  - ternary-composition
+  exhaustiveNotebookReview: false

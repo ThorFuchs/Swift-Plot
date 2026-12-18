@@ -42,6 +42,8 @@ sources:
   observedCount: 6
   notes: Web-indexed notebook page observed; individual charts not exhaustively accessible/enumerated.
     Observed count is excerpt occurrences only, never notebook total.
+  r2bVisibleCodeCells: 19
+  r2bStatus: live-visible-editor-cells-inventoried
 - id: jo-wood-bar
   url: https://observablehq.com/@jwolondon/plot-gallery-bar
   scope: Thematic community gallery
@@ -49,6 +51,8 @@ sources:
   observedCount: null
   notes: Web-indexed notebook page observed; individual charts not exhaustively accessible/enumerated.
     Observed count is excerpt occurrences only, never notebook total.
+  r2bVisibleCodeCells: 20
+  r2bStatus: live-visible-editor-cells-inventoried
 - id: jo-wood-line
   url: https://observablehq.com/@jwolondon/plot-gallery-line
   scope: Thematic community gallery
@@ -56,6 +60,8 @@ sources:
   observedCount: 2
   notes: Web-indexed notebook page observed; individual charts not exhaustively accessible/enumerated.
     Observed count is excerpt occurrences only, never notebook total.
+  r2bVisibleCodeCells: 16
+  r2bStatus: live-visible-editor-cells-inventoried
 - id: jo-wood-area
   url: https://observablehq.com/@jwolondon/plot-gallery-area
   scope: Thematic community gallery
@@ -63,6 +69,8 @@ sources:
   observedCount: null
   notes: Web-indexed notebook page observed; individual charts not exhaustively accessible/enumerated.
     Observed count is excerpt occurrences only, never notebook total.
+  r2bVisibleCodeCells: 14
+  r2bStatus: live-visible-editor-cells-inventoried
 - id: jo-wood-distribution
   url: https://observablehq.com/@jwolondon/plot-gallery-distribution
   scope: Thematic community gallery
@@ -70,6 +78,8 @@ sources:
   observedCount: null
   notes: Web-indexed notebook page observed; individual charts not exhaustively accessible/enumerated.
     Observed count is excerpt occurrences only, never notebook total.
+  r2bVisibleCodeCells: 26
+  r2bStatus: live-visible-editor-cells-inventoried
 - id: jo-wood-radial
   url: https://observablehq.com/@jwolondon/plot-gallery-radial
   scope: Thematic community gallery
@@ -77,6 +87,8 @@ sources:
   observedCount: null
   notes: Web-indexed notebook page observed; individual charts not exhaustively accessible/enumerated.
     Observed count is excerpt occurrences only, never notebook total.
+  r2bVisibleCodeCells: 17
+  r2bStatus: live-visible-editor-cells-inventoried
 - id: community-gallery-announcement
   url: https://talk.observablehq.com/t/gallery-of-plot-examples-with-observable-2-0/10791
   scope: Provenance for community gallery links
@@ -137,15 +149,24 @@ sources:
 - id: fil-plot-collection
   url: https://observablehq.com/@fil/-/collection/plot
   scope: Additional community Plot collection
-  status: registered
-  observedCount: null
-  notes: Discovery lead; nested inventory pending.
+  status: live-collection-members-reviewed
+  observedCount: 40
+  notes: Exact collection links and individual live notebook attempts; code visibility varies, no runtime
+    qualification.
 - id: fil-plot-examples-collection
   url: https://observablehq.com/@fil/-/collection/plot-examples
   scope: Additional community Plot examples collection
-  status: registered
-  observedCount: null
-  notes: Discovery lead; nested inventory pending.
+  status: live-collection-members-reviewed
+  observedCount: 32
+  notes: Exact collection links and individual live notebook attempts; code visibility varies, no runtime
+    qualification.
+- id: jo-wood-gallery-2026-collection
+  url: https://observablehq.com/@jwolondon/-/collection/plot-gallery-2026
+  scope: Six thematic notebooks in live collection
+  status: live-collection-inventoried
+  observedCount: 6
+  notes: All six linked notebook headings and visible editor cells enumerated. Hidden cells, revisions
+    and chart runtime are not certified.
 gallerySectionCounts:
   dot-image-text: 38
   bar-cell-rect: 47
