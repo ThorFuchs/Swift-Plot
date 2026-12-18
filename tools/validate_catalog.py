@@ -193,6 +193,61 @@ def main():
     for key in ["feature","hold","helper","native","adjacent-d3"]:
         expected={r["target_id"]:{x["occurrence_id"] for x in b if x["decision"]==key and x["target_id"]==r["target_id"]} for r in b if r["decision"]==key}
         require({x["id"]:set(x["occurrenceIds"]) for x in b_caps[key]}==expected,"R2B capability linkage")
+    # R2C: additive index search attempts, target reconciliation and semantic closure.
+    c_attempts = list(csv.DictReader((CAT / "sources/deep-search-attempts-r2c.tsv").open(encoding="utf-8"), delimiter="\t"))
+    c_targets = list(csv.DictReader((CAT / "sources/deep-target-reconciliation-r2c.tsv").open(encoding="utf-8"), delimiter="\t"))
+    c = list(csv.DictReader((CAT / "sources/deep-occurrence-closure-r2c.tsv").open(encoding="utf-8"), delimiter="\t"))
+    c_by = {r["occurrence_id"]:r for r in c}
+    ca = {r["attempt_id"]:r for r in c_attempts}
+    ct = {r["target_id"]:r for r in c_targets}
+    bt_by={r["target_id"]:r for r in bt}
+    require(len(c_by)==len(c) and len(ca)==len(c_attempts) and len(ct)==len(c_targets),"R2C duplicate row identity")
+    require(list(ct)==list(bt_by),"R2C must reconcile all prior targets in original order")
+    status_rank={"same-path-symbols":4,"same-path-no-symbols":3,"related-only":2,"no-parsed-result":1,"search-error":0}
+    from urllib.parse import urlsplit
+    def path_identity(u):
+        p=urlsplit(u)
+        host="observablehq.com" if p.hostname in {"observablehq.com","old.observablehq.com"} else p.hostname
+        return host,unquote(p.path).rstrip("/")
+    for a in c_attempts:
+        require(a["wave"] in {"C1","C2"} and a["result_status"] in status_rank and a["query"] and a["status"]=="draft","R2C invalid search attempt")
+        require(a["target_url"].startswith("https://"),"R2C search target URI")
+        exact=list(filter(None,a["same_path_urls"].split(";")))
+        require(all(path_identity(u)==path_identity(a["target_url"]) for u in exact),"R2C same-path identity")
+        require(bool(exact)==a["result_status"].startswith("same-path-"),"R2C exact evidence state")
+        require(bool(a["same_path_plot_symbols"] or a["same_path_d3_symbols"])==(a["result_status"]=="same-path-symbols"),"R2C symbol/evidence mismatch")
+        if a["target_id"].startswith("T-"):
+            require(a["target_id"] in bt_by and a["target_url"]==bt_by[a["target_id"]]["url"],"R2C search target identity")
+        else:
+            require(a["wave"]=="C2" and a["target_id"].startswith("A-"),"R2C companion search identity")
+    # Reconstruct the exact C1 queue predicate from immutable R2B targets.
+    expected_queue={t["target_id"] for t in bt if "hold:" in t["dispositions"] or
+        (t["live_status"] not in {"R1-code","fil-code","jo-visible-cells"} and t["open_status"] in {"dynamic-shell","unavailable","indexed-page-no-engine-code"})}
+    actual_queue=[a["target_id"] for a in c_attempts if a["wave"]=="C1"]
+    require(len(actual_queue)==len(set(actual_queue)) and set(actual_queue)==expected_queue,"R2C C1 queue did not cover exactly unresolved target scope")
+    for t in c_targets:
+        original=bt_by[t["target_id"]]
+        require(t["target_url"]==original["url"] and t["prior_occurrence_refs"]==original["occurrence_refs"],"R2C target reconciliation identity")
+        aa=[a for a in c_attempts if a["target_id"]==t["target_id"]]
+        require(t["search_attempt_ids"]==",".join(a["attempt_id"] for a in aa),"R2C target search linkage")
+        expected=max((a["result_status"] for a in aa),key=status_rank.get,default="not-requeried")
+        require(t["best_search_status"]==expected,"R2C search status reconciliation")
+    prior_c=[r["prior_occurrence"] for r in c if r["prior_occurrence"]]
+    require(len(prior_c)==len(set(prior_c)),"R2C duplicate prior occurrence")
+    require({r["occurrence_id"] for r in b if r["decision"] in {"hold","adjacent-d3"}}<=set(prior_c),"R2C hold or adjacent occurrence missing")
+    for r in c:
+        require(r["source_id"] in registry_by_id and r["rationale"] and r["engine_boundary"] and r["status"]=="draft","R2C missing source/decision")
+        require(r["decision"] in {"new","existing","feature","hold","native","out-of-scope","adjacent"},"R2C decision")
+        require(set(filter(None,r["search_attempt_ids"].split(",")))<=set(ca),"R2C missing search attempt")
+        if r["prior_occurrence"]:
+            prior=b_by[r["prior_occurrence"]]
+            require((r["source_id"],r["source_url"],r["target_url"])==(prior["source_id"],prior["source_url"],prior["target_url"]),"R2C prior source changed")
+            if prior["decision"]=="adjacent-d3":
+                require(r["source_role"]=="adjacent-inspiration","R2C adjacent engine boundary lost")
+        else:
+            require(r["source_url"]==registry_by_id[r["source_id"]]["url"],"R2C new source registry mismatch")
+    c_new={r["target_id"] for r in c if r["decision"]=="new"}
+    c_ids=set()
     b_ids=set()
     r2_ids=set()
     ids = set()
@@ -211,7 +266,16 @@ def main():
         require(s["family"] in families, f"unknown family: {sid}")
         require(s["group"] == families[s["family"]]["group"], f"group/family disagreement: {sid}")
         require(path.relative_to(CAT / "specimens").as_posix() == f"{s['group']}/{s['family']}/{sid}.yaml", f"wrong specimen path: {sid}")
-        if v == "0.2.0" and sid in b_new:
+        if v == "0.2.0" and sid in c_new:
+            c_ids.add(sid)
+            refs=s["inspiration"]["sources"]
+            require(len({x["occurrenceId"] for x in refs})==len(refs),"duplicate R2C specimen source")
+            for ref in refs:
+                row=c_by.get(ref["occurrenceId"])
+                require(row is not None and row["target_id"]==sid and row["source_id"]==ref["sourceId"] and row["source_url"]==ref["sourceUrl"] and row["source_role"]==ref["role"],"R2C specimen source mismatch")
+                require(row["decision"] in {"new","existing","adjacent"},"R2C specimen source disposition")
+            require({r["occurrence_id"] for r in c if r["target_id"]==sid and r["decision"]=="new"}<={r["occurrenceId"] for r in refs},"R2C new source mapping missing")
+        elif v == "0.2.0" and sid in b_new:
             b_ids.add(sid)
             refs=s["inspiration"]["sources"]
             require(len({x["occurrenceId"] for x in refs})==len(refs),"duplicate R2B specimen source")
@@ -277,7 +341,7 @@ def main():
         require(expected == observed_refs.get(entry["occurrence_id"], set()),
                 f"gallery/specimen cross-reference disagreement: {entry['occurrence_id']}")
     require(set(mapped) <= ids, "R1 references unknown specimen")
-    require(ids - seed - r2_ids - b_ids <= set(mapped), "R1 new specimen lacks reviewed source")
+    require(ids - seed - r2_ids - b_ids - c_ids <= set(mapped), "R1 new specimen lacks reviewed source")
     require(set(mapped2) <= ids, "R2 references unknown specimen")
     require(r2_ids <= set(mapped2), "R2 specimen lacks target mapping")
     coverage = read_yaml(CAT / "coverage.yaml")
@@ -292,7 +356,7 @@ def main():
     require(coverage["gallery"]["codeEvidenceOccurrences"] == len(code_rows), "code evidence count")
     require(coverage["gallery"]["codeEvidenceDistinctTargets"] == len({r["notebook_url"] for r in code_rows}), "distinct code-evidence target count")
     require(coverage["gallery"]["dispositions"] == dict(Counter(r["disposition"] for r in review)), "R1 disposition count")
-    require(coverage["specimens"]["r0Seed"] == len(seed) and coverage["specimens"]["r1New"] == len(ids-seed-r2_ids-b_ids), "R1 specimen count")
+    require(coverage["specimens"]["r0Seed"] == len(seed) and coverage["specimens"]["r1New"] == len(ids-seed-r2_ids-b_ids-c_ids), "R1 specimen count")
     require(coverage["specimens"]["runtimeQualified"] == coverage["specimens"]["implemented"] == 0,
             "draft catalog must not claim runtime qualification")
     ext=coverage["extendedDiscovery"]
@@ -319,12 +383,29 @@ def main():
     require(deep["r1LiveFailed"]==sum(r["evidence_level"]=="live-http-failure" for r in b),"R1 failed count")
     require(deep["r1LiveNotAttempted"]==sum(r["evidence_level"]=="live-not-attempted-after-429" for r in b),"R1 pending count")
     require(deep["exhaustiveNotebookReview"] is False,"R2B cannot claim exhaustive source-code review")
+    closure=coverage["closureDiscovery"]
+    require(c_ids==c_new and coverage["specimens"]["r2cNew"]==len(c_ids),"R2C new specimen count")
+    require(all(r["target_id"] in ids for r in c if r["decision"] in {"new","existing"}),"R2C unknown specimen")
+    require(closure["reconciledTargetRows"]==len(ct)==closure["baselineTargetRows"],"R2C target count")
+    require(closure["searchAttempts"]==len(ca) and closure["reviewRows"]==len(c),"R2C evidence count")
+    for wave in ("C1","C2"):
+        aa=[a for a in c_attempts if a["wave"]==wave]
+        require(closure["wave"+wave+"Attempts"]==len(aa) and closure["wave"+wave+"ByStatus"]==dict(Counter(a["result_status"] for a in aa)),"R2C wave count")
+    require(closure["targetBestStatus"]==dict(Counter(t["best_search_status"] for t in c_targets)),"R2C target status counts")
+    require(closure["samePathSymbolTargets"]==sum(t["best_search_status"]=="same-path-symbols" for t in c_targets),"R2C same-path symbol count")
+    hold_rows=[r for r in c if r["prior_occurrence"] and b_by[r["prior_occurrence"]]["decision"]=="hold"]
+    require(closure["priorHoldOccurrences"]==len(hold_rows) and closure["holdReconciliationByDecision"]==dict(Counter(r["decision"] for r in hold_rows)),"R2C hold review count")
+    require(closure["priorAdjacentOccurrences"]==sum(bool(r["prior_occurrence"]) and b_by[r["prior_occurrence"]]["decision"]=="adjacent-d3" for r in c),"R2C adjacent review count")
+    require(closure["newCompanionEvidenceRows"]==sum(not r["prior_occurrence"] for r in c),"R2C new companion source count")
+    require(closure["byDecision"]==dict(Counter(r["decision"] for r in c)) and closure["newSpecimenIds"]==sorted(c_ids),"R2C disposition/ID counts")
+    require(not closure["exhaustiveNotebookReview"] and not closure["runtimeQualified"] and not closure["searchRevisionIdentityVerified"],"R2C evidence overclaim")
     print(json.dumps({
         "status": "PASS_CATALOG_STRUCTURE",
         "groups": len(groups), "families": len(families),
         "gallery_occurrences": len(gallery), "gallery_sections": len(counts),
         "distinct_gallery_titles": len({e["title"] for e in gallery}),
-        "specimens": len(ids), "r0_seed_specimens": len(seed), "r1_new_specimens": len(ids-seed-r2_ids-b_ids), "r2_new_specimens":len(r2_ids),
+        "specimens": len(ids), "r0_seed_specimens": len(seed), "r1_new_specimens": len(ids-seed-r2_ids-b_ids-c_ids), "r2_new_specimens":len(r2_ids),
+        "r2c_new_specimens":len(c_ids),"r2c_target_rows":len(ct),"r2c_search_attempts":len(ca),"r2c_review_rows":len(c),"r2c_same_path_symbol_targets":closure["samePathSymbolTargets"],"r2c_hold_dispositions":closure["holdReconciliationByDecision"],
         "r2b_new_specimens":len(b_ids),"r2b_target_rows":len(bt),"r2b_occurrence_rows":len(b),"r2b_dispositions":deep["byDecision"],
         "r2b_r1_live_code_occurrences":deep["r1LiveCodeOccurrences"],"r2b_jo_visible_cells":deep["joVisibleCells"],
         "r2b_fil_collection_occurrences":deep["filCollectionOccurrences"],"r2b_exhaustive_notebook_review":False,

@@ -534,3 +534,99 @@ families:
     qualification: Explicit angle convention, units and bin width; 0 and 360 are equivalent.
   status: candidate
   plotSupport: unqualified
+- id: geo-field
+  group: geography
+  name: Geographic Scalar Fields
+  semantics:
+    purpose: Show a scalar field referenced to the surface of the Earth.
+    relations: Mapped scalar level, continuous color, isoline topology.
+    qualification: Declare geographic CRS, orientation, sampling, missing cells and resampling; field
+      values differ from event density.
+  status: candidate
+  plotSupport: unqualified
+- id: geo-extent
+  group: geography
+  name: Geographic Extents
+  semantics:
+    purpose: Compare coordinate bounds and coverage footprints without claiming exact region boundaries.
+    relations: Minimum/maximum longitude and latitude; approximate extent.
+    qualification: Antimeridian policy, coordinate reference, nondegenerate bounds and projection declared.
+  status: candidate
+  plotSupport: unqualified
+- id: geo-tessellation
+  group: geography
+  name: Geographic Tessellation
+  semantics:
+    purpose: Communicate nearest-site partitions under an explicit geographic or projected metric.
+    relations: Site membership and nearest-neighbor cells.
+    qualification: Projected screen distance differs from spherical distance; disclose metric, projection
+      and clipping.
+  status: candidate
+  plotSupport: unqualified
+- id: scatter-matrix
+  group: records
+  name: Pairwise Scatterplot Matrix
+  semantics:
+    purpose: Reveal pairwise association across selected measurement dimensions of the same observations.
+    relations: Pairwise point position and shared dimension domain.
+    qualification: Require stable observation identity; explicit variable domains, missing values, numeric
+      fields and diagonal policy.
+  status: candidate
+  plotSupport: unqualified
+- id: signal-ridge
+  group: ordered-series
+  name: Ordered Signal Ridgelines
+  semantics:
+    purpose: Compare ordered measured profiles with offset baselines to reveal repeated shapes.
+    relations: Profile amplitude, common independent coordinate, offset and occlusion.
+    qualification: Common unit/scale, baseline offset, group order, clipping and gap policies.
+  status: candidate
+  plotSupport: unqualified
+- id: hierarchy-layout
+  group: trees
+  name: Weighted Hierarchy Layout
+  semantics:
+    purpose: Show nested membership and relative weights across hierarchical nodes.
+    relations: Containment, depth and area/width.
+    qualification: Validate rooted tree, weights, layout geometry and containment; renderer does not derive
+      layout.
+  status: candidate
+  plotSupport: unqualified
+- id: categorical-flow
+  group: records
+  name: Categorical Path Flow
+  semantics:
+    purpose: Compare weighted paths through ordered categorical stages.
+    relations: Path membership, conserved width, category/stage positions.
+    qualification: Conserved totals and stable order; externally prepared geometry; do not imply causal
+      flow.
+  status: candidate
+  plotSupport: unqualified
+- id: rank-frames
+  group: ordered-series
+  name: Ranked Magnitude Frames
+  semantics:
+    purpose: Compare changing magnitudes and rank order across explicit frames.
+    relations: Frame position, rank, bar length, persistent identity.
+    qualification: Common unit/domain, explicit tie policy, missing frames and transition ownership.
+  status: candidate
+  plotSupport: unqualified
+- id: seat-layout
+  group: records
+  name: Unit Seat Composition
+  semantics:
+    purpose: Show membership and equal units in a declared spatial seating arrangement.
+    relations: Unit counts, group membership and seating order.
+    qualification: Exactly one glyph per seat; layout is explanatory, not inferred ideology or physical
+      location.
+  status: candidate
+  plotSupport: unqualified
+- id: unit-subset
+  group: records
+  name: Count and Subset Unit Composition
+  semantics:
+    purpose: Compare group size with individually represented qualifying subset.
+    relations: Group width, subset count, part-to-whole; placement not coordinate measurement.
+    qualification: Integer counts, subset bounded by group, bounded glyph rendering.
+  status: candidate
+  plotSupport: unqualified
