@@ -468,3 +468,23 @@ families:
     qualification: Domain and sampling explicit; never evaluate user-supplied JavaScript implicitly.
   status: candidate
   plotSupport: to-qualify
+- id: set-intersections
+  group: records
+  name: Set Intersections
+  semantics:
+    purpose: Compare exact combinations of membership across declared sets.
+    relations: Set membership, intersection cardinality and overlap structure.
+    qualification: Require explicit set universe and distinct intersection combinations; do not sum overlapping
+      sets as disjoint parts.
+  status: candidate
+  plotSupport: unqualified
+- id: polar-area
+  group: records
+  name: Polar Area / Rose
+  semantics:
+    purpose: Compare measures in ordered, equally angled radial sectors whose area scales with magnitude.
+    relations: Cyclic category, area, magnitude.
+    qualification: Require fixed angular widths, zero reference, common units and nonnegative values;
+      radius and area interpretations are distinct.
+  status: candidate
+  plotSupport: unqualified

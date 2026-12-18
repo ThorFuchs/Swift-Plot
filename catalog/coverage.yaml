@@ -1,6 +1,6 @@
 schemaVersion: 0.1.0
 snapshotDate: '2026-12-15'
-status: CATALOG-R1-semantic-discovery-draft-notebook-review-incomplete
+status: CATALOG-R2-expanded-discovery-draft-partial-notebook-review
 gallery:
   visibleOccurrences: 221
   distinctTitles: 220
@@ -21,19 +21,55 @@ gallery:
     native: 3
 taxonomy:
   groups: 7
-  families: 41
+  families: 43
   admittedFamilies: 0
 specimens:
-  draft: 85
+  draft: 111
   implemented: 0
   runtimeQualified: 0
   recipeAuthored: 0
   r0Seed: 17
   r1New: 68
-  familiesRepresented: 37
+  familiesRepresented: 43
+  r2New: 26
 pending:
-- Review every still-unread target at notebook level after rate limit; exact links are observed, not guessed.
-- Resolve explicit holds and native adapter boundaries; review draft parameters and normalized carriers.
-- Enumerate other registered Plot collections beyond this official Gallery.
+- Review remaining R1 notebooks (188 unique targets lacked code-symbol evidence).
+- Enumerate all individual charts within the six Jo Wood 2.0 notebooks and nested example collections;
+  excerpt rows are partial.
+- Review exact rendering, semantics, source adapters and notebook engine/derivation for all collection-level
+  candidates.
+- Resolve held capabilities and separate native engine routing.
 - Implement semantic constraint validation, render/runtime qualification, production Liquid recipes and
   Swift bindings later.
+extendedDiscovery:
+  rows: 603
+  pinnedDocumentationPages: 61
+  pinnedDocumentationBlocks: 450
+  bySource:
+    api-marks: 232
+    api-transforms: 92
+    api-features: 117
+    api-interactions: 9
+    plot-example-collection: 40
+    notebook-kit-gallery: 71
+    observable-notebooks-2: 28
+    jo-wood-scatter: 6
+    jo-wood-line: 2
+    jo-wood-legacy-radial: 4
+    waterfall-adjacent: 1
+    fil-legacy-matrix: 1
+  byDisposition:
+    existing-specimen-candidate: 293
+    new-specimen-candidate: 37
+    feature: 162
+    native: 5
+    hold: 35
+    adjacent-d3: 71
+  exactTargetURLRowsExcludingExcerpts: 542
+  distinctExactTargetURLsExcludingExcerpts: 463
+  rowsWithR1SameTargetURL: 172
+  r2SharedTargetRows: 79
+  notebookKitD3OrMixed: 70
+  communityGalleryExhaustive: false
+  nestedCollectionsExhaustive: false
+  allDistinctChartsCounted: false

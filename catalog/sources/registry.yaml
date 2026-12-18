@@ -6,69 +6,77 @@ sources:
 - id: official-gallery
   url: https://observablehq.com/@observablehq/plot-gallery
   scope: Official first-party snapshot
-  status: cards-inventoried
+  status: exact-targets-inventoried
   observedCount: 221
-  notes: Ten sections; exact targets still require verification.
+  notes: 221 original card occurrences, 220 distinct URLs; 32 distinct targets have visible code-symbol
+    evidence. R1 notebook-level gate open.
 - id: plot-example-collection
   url: https://observablehq.com/@observablehq/-/collection/plot-examples
   scope: Examples and real-world techniques
-  status: registered
-  observedCount: null
-  notes: Collection enumeration pending.
+  status: collection-targets-inventoried
+  observedCount: 40
+  notes: All visible indexed collection links captured; nested notebook views/code and revision identity
+    not exhaustively reviewed.
 - id: api-marks
   url: https://observablehq.github.io/plot/features/marks
   scope: All documented mark families and nested examples
-  status: registered
-  observedCount: null
-  notes: 30 documentation mark headings; enumerate individual examples separately.
+  status: pinned-doc-blocks-inventoried
+  observedCount: 232
+  notes: Every :::plot directive found in declared pinned pages; not every textual snippet. See plot-docs-v0.6.19.yaml.
 - id: api-transforms
   url: https://observablehq.github.io/plot/features/transforms
   scope: Transforms and derived representations
-  status: registered
-  observedCount: null
-  notes: 15 sidebar transform headings; enumerate individual examples separately.
+  status: pinned-doc-blocks-inventoried
+  observedCount: 92
+  notes: Every :::plot directive found in declared pinned pages; not every textual snippet. See plot-docs-v0.6.19.yaml.
 - id: api-index
   url: https://observablehq.github.io/plot/api
   scope: Complete documented API index
-  status: registered
+  status: reference-inspected
   observedCount: null
-  notes: Use for capability checks rather than chart-type counts.
+  notes: Pinned docs/api.md plus rendered index; API methods are capabilities, not chart counts.
 - id: jo-wood-scatter
   url: https://observablehq.com/@jwolondon/plot-gallery-scatter
   scope: Thematic community gallery
-  status: registered
-  observedCount: null
-  notes: Individual examples and licenses pending.
+  status: partial-excerpts
+  observedCount: 6
+  notes: Web-indexed notebook page observed; individual charts not exhaustively accessible/enumerated.
+    Observed count is excerpt occurrences only, never notebook total.
 - id: jo-wood-bar
   url: https://observablehq.com/@jwolondon/plot-gallery-bar
   scope: Thematic community gallery
-  status: registered
+  status: notebook-page-observed-child-enumeration-pending
   observedCount: null
-  notes: Individual examples and licenses pending.
+  notes: Web-indexed notebook page observed; individual charts not exhaustively accessible/enumerated.
+    Observed count is excerpt occurrences only, never notebook total.
 - id: jo-wood-line
   url: https://observablehq.com/@jwolondon/plot-gallery-line
   scope: Thematic community gallery
-  status: registered
-  observedCount: null
-  notes: Individual examples and licenses pending.
+  status: partial-excerpts
+  observedCount: 2
+  notes: Web-indexed notebook page observed; individual charts not exhaustively accessible/enumerated.
+    Observed count is excerpt occurrences only, never notebook total.
 - id: jo-wood-area
   url: https://observablehq.com/@jwolondon/plot-gallery-area
   scope: Thematic community gallery
-  status: registered
+  status: notebook-page-observed-child-enumeration-pending
   observedCount: null
-  notes: Individual examples and licenses pending.
+  notes: Web-indexed notebook page observed; individual charts not exhaustively accessible/enumerated.
+    Observed count is excerpt occurrences only, never notebook total.
 - id: jo-wood-distribution
   url: https://observablehq.com/@jwolondon/plot-gallery-distribution
   scope: Thematic community gallery
-  status: registered
+  status: notebook-page-observed-child-enumeration-pending
   observedCount: null
-  notes: Individual examples and licenses pending.
+  notes: Web-indexed notebook page observed; individual charts not exhaustively accessible/enumerated.
+    Observed count is excerpt occurrences only, never notebook total.
 - id: jo-wood-radial
   url: https://observablehq.com/@jwolondon/plot-gallery-radial
   scope: Thematic community gallery
-  status: registered
+  status: notebook-page-observed-child-enumeration-pending
   observedCount: null
-  notes: Individual examples and licenses pending.
+  notes: Web-indexed notebook page observed; individual charts not exhaustively accessible/enumerated.
+    Observed count is excerpt occurrences only, never notebook total.
 - id: community-gallery-announcement
   url: https://talk.observablehq.com/t/gallery-of-plot-examples-with-observable-2-0/10791
   scope: Provenance for community gallery links
@@ -78,15 +86,66 @@ sources:
 - id: notebook-kit-gallery
   url: https://observablehq.github.io/notebook-kit/gallery
   scope: Mixed Plot/D3 gallery
-  status: registered
-  observedCount: null
-  notes: Separate Plot capability proof from D3-only examples.
+  status: collection-targets-inventoried
+  observedCount: 71
+  notes: All visible indexed collection links captured; nested notebook views/code and revision identity
+    not exhaustively reviewed.
 - id: notebook-license-policy
   url: https://observablehq.github.io/documentation/collaboration/licenses
   scope: Notebook reuse guidance
   status: reference
   observedCount: null
   notes: Notebook licensing is separate from the Plot engine license.
+- id: api-features
+  url: https://observablehq.github.io/plot/features/marks
+  scope: Feature guides and embedded examples
+  status: pinned-doc-blocks-inventoried
+  observedCount: 117
+  notes: Every :::plot directive found in declared pinned pages; not every textual snippet. See plot-docs-v0.6.19.yaml.
+- id: api-interactions
+  url: https://observablehq.github.io/plot/interactions/pointer
+  scope: Crosshair and pointer examples
+  status: pinned-doc-blocks-inventoried
+  observedCount: 9
+  notes: Every :::plot directive found in declared pinned pages; not every textual snippet. See plot-docs-v0.6.19.yaml.
+- id: observable-notebooks-2
+  url: https://observablehq.com/@observablehq/-/collection/notebooks-2-0
+  scope: Mixed Plot/D3 migrated collection from forum link
+  status: collection-targets-inventoried
+  observedCount: 28
+  notes: All visible indexed collection links captured; nested notebook views/code and revision identity
+    not exhaustively reviewed.
+- id: jo-wood-legacy-radial
+  url: https://observablehq.com/@jwolondon/gallery-radial
+  scope: Legacy radial notebook observed indexed helper examples
+  status: partial-excerpts
+  observedCount: 4
+  notes: Web-indexed notebook page observed; individual charts not exhaustively accessible/enumerated.
+    Observed count is excerpt occurrences only, never notebook total.
+- id: waterfall-adjacent
+  url: https://observablehq.com/d/3611d92e841428db
+  scope: Adjacent D3 waterfall example, not native Plot proof
+  status: adjacent-inspiration
+  observedCount: 1
+  notes: D3 excerpt observed; independent Plot composition candidate only.
+- id: fil-legacy-matrix
+  url: https://old.observablehq.com/@fil/matrix-diagram?collection=%40fil%2Fplot-examples
+  scope: Related legacy matrix diagram source
+  status: partial-excerpts
+  observedCount: 1
+  notes: Indexed source excerpt only; not claimed identical to collection target.
+- id: fil-plot-collection
+  url: https://observablehq.com/@fil/-/collection/plot
+  scope: Additional community Plot collection
+  status: registered
+  observedCount: null
+  notes: Discovery lead; nested inventory pending.
+- id: fil-plot-examples-collection
+  url: https://observablehq.com/@fil/-/collection/plot-examples
+  scope: Additional community Plot examples collection
+  status: registered
+  observedCount: null
+  notes: Discovery lead; nested inventory pending.
 gallerySectionCounts:
   dot-image-text: 38
   bar-cell-rect: 47
