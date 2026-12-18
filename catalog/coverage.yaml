@@ -1,6 +1,6 @@
 schemaVersion: 0.1.0
 snapshotDate: '2026-12-15'
-status: CATALOG-R2B-deep-discovery-draft-partial-notebook-review
+status: CATALOG-R2D-final-discovery-draft-partial-notebook-review
 gallery:
   visibleOccurrences: 221
   distinctTitles: 220
@@ -21,19 +21,20 @@ gallery:
     native: 3
 taxonomy:
   groups: 7
-  families: 58
+  families: 60
   admittedFamilies: 0
 specimens:
-  draft: 140
+  draft: 143
   implemented: 0
   runtimeQualified: 0
   recipeAuthored: 0
   r0Seed: 17
   r1New: 68
-  familiesRepresented: 58
+  familiesRepresented: 60
   r2New: 26
   r2bNew: 14
   r2cNew: 15
+  r2dNew: 3
 pending:
 - R2C queried 396 R2B targets and 38 hold retries plus 15 companion searches, using the public search
   index. Same-path indexed snippets do not establish revision identity, all cells or native runtime behavior.
@@ -179,3 +180,49 @@ closureDiscovery:
   exhaustiveNotebookReview: false
   runtimeQualified: false
   searchRevisionIdentityVerified: false
+finalDiscovery:
+  reviewRows: 142
+  priorHoldOccurrences: 26
+  priorHoldDistinctTargets: 21
+  priorHoldDispositions:
+    existing: 2
+    feature: 1
+    hold: 21
+    native: 1
+    out-of-scope: 1
+  collectionMembershipRows: 85
+  collectionDistinctTargets: 83
+  collectionTargetsNotInR2B: 41
+  nestedCompositionRows: 28
+  companionEvidenceRows: 3
+  collectionBySource:
+    r2d-ee2dev-plot: 17
+    r2d-fil-experiments: 28
+    r2d-official-examples-ascending: 40
+  byDecision:
+    candidate: 15
+    existing: 45
+    feature: 23
+    hold: 43
+    native: 6
+    new: 7
+    out-of-scope: 3
+  byEvidence:
+    adjacent-method: 4
+    author-mirror: 1
+    indexed-code: 5
+    indexed-composition: 11
+    indexed-composition-excerpt: 28
+    named-source-methodology: 2
+    opened-heading-only: 56
+    prior-classification-reused: 14
+    unresolved-source: 21
+  newSpecimenIds:
+    - "frequency-sequence-logo"
+    - "prepared-sankey"
+    - "raincloud-distribution"
+  newFamilyIds:
+    - "flow-network"
+    - "sequence-logo"
+  exhaustiveNotebookReview: false
+  runtimeQualified: false

@@ -247,6 +247,23 @@ def main():
         else:
             require(r["source_url"]==registry_by_id[r["source_id"]]["url"],"R2C new source registry mismatch")
     c_new={r["target_id"] for r in c if r["decision"]=="new"}
+    # R2D: final bounded discovery ledger; preserve R2C source identity.
+    d = list(csv.DictReader((CAT / "sources/final-discovery-r2d.tsv").open(encoding="utf-8"), delimiter="\t"))
+    d_by = {r["occurrence_id"]:r for r in d}
+    require(len(d_by)==len(d),"R2D duplicate occurrence")
+    d_prior = [r for r in d if r["row_kind"]=="prior-hold"]
+    require(len(d_prior)==len({r["prior_occurrence"] for r in d_prior}),"R2D duplicate prior hold")
+    require({r["prior_occurrence"] for r in d_prior}=={r["occurrence_id"] for r in c if r["decision"]=="hold"},"R2D prior hold coverage")
+    for r in d:
+        require(r["source_id"] in registry_by_id and r["rationale"] and r["status"]=="draft" and r["evidence_url"].startswith("https://"),"R2D source/evidence")
+        require(r["decision"] in {"new","existing","candidate","feature","native","hold","out-of-scope"},"R2D decision")
+        if r["row_kind"]=="prior-hold":
+            old=c_by[r["prior_occurrence"]]
+            require(all(r[k]==old[k] for k in ("source_id","source_url","target_url","title_or_locator")),"R2D prior source identity")
+        else:
+            require(not r["prior_occurrence"] and r["source_url"]==registry_by_id[r["source_id"]]["url"],"R2D registry identity")
+    d_new={r["target_id"] for r in d if r["decision"]=="new"}
+    d_ids=set()
     c_ids=set()
     b_ids=set()
     r2_ids=set()
@@ -266,7 +283,16 @@ def main():
         require(s["family"] in families, f"unknown family: {sid}")
         require(s["group"] == families[s["family"]]["group"], f"group/family disagreement: {sid}")
         require(path.relative_to(CAT / "specimens").as_posix() == f"{s['group']}/{s['family']}/{sid}.yaml", f"wrong specimen path: {sid}")
-        if v == "0.2.0" and sid in c_new:
+        if v == "0.2.0" and sid in d_new:
+            d_ids.add(sid)
+            refs=s["inspiration"]["sources"]
+            require(len({x["occurrenceId"] for x in refs})==len(refs),"duplicate R2D specimen source")
+            for ref in refs:
+                row=d_by.get(ref["occurrenceId"])
+                require(row is not None and row["target_id"]==sid and row["source_id"]==ref["sourceId"] and row["source_url"]==ref["sourceUrl"] and row["source_role"]==ref["role"],"R2D specimen source mismatch")
+                require(row["decision"] in {"new","existing"},"R2D specimen source decision")
+            require({r["occurrence_id"] for r in d if r["target_id"]==sid and r["decision"]=="new"}=={r["occurrenceId"] for r in refs},"R2D new source mapping incomplete")
+        elif v == "0.2.0" and sid in c_new:
             c_ids.add(sid)
             refs=s["inspiration"]["sources"]
             require(len({x["occurrenceId"] for x in refs})==len(refs),"duplicate R2C specimen source")
@@ -341,7 +367,7 @@ def main():
         require(expected == observed_refs.get(entry["occurrence_id"], set()),
                 f"gallery/specimen cross-reference disagreement: {entry['occurrence_id']}")
     require(set(mapped) <= ids, "R1 references unknown specimen")
-    require(ids - seed - r2_ids - b_ids - c_ids <= set(mapped), "R1 new specimen lacks reviewed source")
+    require(ids - seed - r2_ids - b_ids - c_ids - d_ids <= set(mapped), "R1 new specimen lacks reviewed source")
     require(set(mapped2) <= ids, "R2 references unknown specimen")
     require(r2_ids <= set(mapped2), "R2 specimen lacks target mapping")
     coverage = read_yaml(CAT / "coverage.yaml")
@@ -356,7 +382,7 @@ def main():
     require(coverage["gallery"]["codeEvidenceOccurrences"] == len(code_rows), "code evidence count")
     require(coverage["gallery"]["codeEvidenceDistinctTargets"] == len({r["notebook_url"] for r in code_rows}), "distinct code-evidence target count")
     require(coverage["gallery"]["dispositions"] == dict(Counter(r["disposition"] for r in review)), "R1 disposition count")
-    require(coverage["specimens"]["r0Seed"] == len(seed) and coverage["specimens"]["r1New"] == len(ids-seed-r2_ids-b_ids-c_ids), "R1 specimen count")
+    require(coverage["specimens"]["r0Seed"] == len(seed) and coverage["specimens"]["r1New"] == len(ids-seed-r2_ids-b_ids-c_ids-d_ids), "R1 specimen count")
     require(coverage["specimens"]["runtimeQualified"] == coverage["specimens"]["implemented"] == 0,
             "draft catalog must not claim runtime qualification")
     ext=coverage["extendedDiscovery"]
@@ -399,12 +425,25 @@ def main():
     require(closure["newCompanionEvidenceRows"]==sum(not r["prior_occurrence"] for r in c),"R2C new companion source count")
     require(closure["byDecision"]==dict(Counter(r["decision"] for r in c)) and closure["newSpecimenIds"]==sorted(c_ids),"R2C disposition/ID counts")
     require(not closure["exhaustiveNotebookReview"] and not closure["runtimeQualified"] and not closure["searchRevisionIdentityVerified"],"R2C evidence overclaim")
+    final=coverage["finalDiscovery"]
+    require(d_ids==d_new and coverage["specimens"]["r2dNew"]==len(d_ids),"R2D new specimen count")
+    require(all(r["target_id"] in ids for r in d if r["decision"] in {"existing","new","candidate"}),"R2D unknown specimen target")
+    require(final["reviewRows"]==len(d) and final["priorHoldOccurrences"]==len(d_prior),"R2D row counts")
+    require(final["priorHoldDistinctTargets"]==len({r["target_url"] for r in d_prior}),"R2D hold URL count")
+    require(final["priorHoldDispositions"]==dict(Counter(r["decision"] for r in d_prior)),"R2D hold disposition counts")
+    d_members=[r for r in d if r["row_kind"]=="collection-member"]
+    require(final["collectionMembershipRows"]==len(d_members) and final["collectionDistinctTargets"]==len({r["target_url"] for r in d_members}),"R2D membership counts")
+    require(final["collectionBySource"]==dict(Counter(r["source_id"] for r in d_members)),"R2D collection counts")
+    require(final["nestedCompositionRows"]==sum(r["row_kind"]=="nested-composition" for r in d) and final["companionEvidenceRows"]==sum(r["row_kind"]=="companion-evidence" for r in d),"R2D nested evidence counts")
+    require(final["byDecision"]==dict(Counter(r["decision"] for r in d)) and final["byEvidence"]==dict(Counter(r["evidence_level"] for r in d)) and final["newSpecimenIds"]==sorted(d_ids),"R2D decision/evidence counts")
+    require(not final["exhaustiveNotebookReview"] and not final["runtimeQualified"],"R2D evidence overclaim")
     print(json.dumps({
         "status": "PASS_CATALOG_STRUCTURE",
         "groups": len(groups), "families": len(families),
         "gallery_occurrences": len(gallery), "gallery_sections": len(counts),
         "distinct_gallery_titles": len({e["title"] for e in gallery}),
-        "specimens": len(ids), "r0_seed_specimens": len(seed), "r1_new_specimens": len(ids-seed-r2_ids-b_ids-c_ids), "r2_new_specimens":len(r2_ids),
+        "specimens": len(ids), "r0_seed_specimens": len(seed), "r1_new_specimens": len(ids-seed-r2_ids-b_ids-c_ids-d_ids), "r2_new_specimens":len(r2_ids),
+        "r2d_new_specimens":len(d_ids),"r2d_review_rows":len(d),"r2d_prior_holds":final["priorHoldDispositions"],"r2d_collection_members":len(d_members),
         "r2c_new_specimens":len(c_ids),"r2c_target_rows":len(ct),"r2c_search_attempts":len(ca),"r2c_review_rows":len(c),"r2c_same_path_symbol_targets":closure["samePathSymbolTargets"],"r2c_hold_dispositions":closure["holdReconciliationByDecision"],
         "r2b_new_specimens":len(b_ids),"r2b_target_rows":len(bt),"r2b_occurrence_rows":len(b),"r2b_dispositions":deep["byDecision"],
         "r2b_r1_live_code_occurrences":deep["r1LiveCodeOccurrences"],"r2b_jo_visible_cells":deep["joVisibleCells"],

@@ -227,6 +227,42 @@ sources:
   observedCount: 1
   notes: References only; indexed code symbols and original semantic interpretation. No upstream code
     or data copied.
+- id: r2d-fil-experiments
+  url: "https://observablehq.com/@fil/-/collection/plot-experiments"
+  scope: "Fil Plot Experiments; 28 observed membership targets individually opened."
+  status: "observed-memberships-opened-partial-code"
+  observedCount: 28
+  notes: "Every observed membership opened individually; heading or indexed excerpt is not full notebook/revision evidence. Repeated URLs remain separate occurrences."
+- id: r2d-ee2dev-plot
+  url: "https://observablehq.com/@ee2dev/-/collection/plot"
+  scope: "ee2dev Plot; 17 observed membership targets individually opened."
+  status: "observed-memberships-opened-partial-code"
+  observedCount: 17
+  notes: "Every observed membership opened individually; heading or indexed excerpt is not full notebook/revision evidence. Repeated URLs remain separate occurrences."
+- id: r2d-official-examples-ascending
+  url: "https://observablehq.com/@observablehq/-/collection/plot-examples?dir=asc"
+  scope: "Official examples ascending listing; 40 observed membership targets individually opened."
+  status: "observed-memberships-opened-partial-code"
+  observedCount: 40
+  notes: "Every observed membership opened individually; heading or indexed excerpt is not full notebook/revision evidence. Repeated URLs remain separate occurrences."
+- id: r2d-logo-author-mirror
+  url: "https://fil.github.io/pangea/varia/sequence-logos"
+  scope: "Author mirror, frequency glyph stacks."
+  status: "adjacent-method-or-author-evidence"
+  observedCount: 1
+  notes: "Reference only; no source or dataset copied."
+- id: r2d-sankey-layout-doc
+  url: "https://github.com/d3/d3-sankey"
+  scope: "External DAG flow layout authority."
+  status: "adjacent-method-or-author-evidence"
+  observedCount: 1
+  notes: "Reference only; no source or dataset copied."
+- id: r2d-raincloud-method
+  url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC6486177/"
+  scope: "Raincloud methodology reference."
+  status: "adjacent-method-or-author-evidence"
+  observedCount: 1
+  notes: "Reference only; no source or dataset copied."
 gallerySectionCounts:
   dot-image-text: 38
   bar-cell-rect: 47
