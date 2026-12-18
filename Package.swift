@@ -2,7 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0
 import PackageDescription
 
-// Swift-Plot is the Observable-Plot-style chart engine (D3 in JavaScriptCore, vector output through Swift-VectorKit).
+// Swift-Plot is the Observable Plot engine: Plot and D3 in JavaScriptCore on Swift-DiagramKit's shared DOM,
+// vector PDF through Swift-VectorKit. The bundled JavaScript is built from Engine/ (see Engine/build.mjs).
 // Like every engine it sits above Swift-DiagramKit:
 //
 //   Swift-Fonts → Swift-Typography ─┐
@@ -14,12 +15,14 @@ let package = Package(
         .library(name: "Plot", targets: ["Plot"]),
     ],
     dependencies: [
-        .package(url: "https://github.com/ThorFuchs/Swift-DiagramKit.git", from: "0.2.0"),
+        .package(url: "https://github.com/ThorFuchs/Swift-DiagramKit.git", .upToNextMinor(from: "0.3.0")),
+        .package(url: "https://github.com/ThorFuchs/Swift-VectorKit.git", from: "0.1.0"),
     ],
     targets: [
         .target(name: "Plot", dependencies: [
             .product(name: "DiagramKitWeb", package: "Swift-DiagramKit"),
-        ]),
+            .product(name: "VectorKit", package: "Swift-VectorKit"),
+        ], resources: [.copy("Resources/plot-engine.js")]),
         .testTarget(name: "PlotTests", dependencies: ["Plot"]),
     ],
     swiftLanguageModes: [.v6]
