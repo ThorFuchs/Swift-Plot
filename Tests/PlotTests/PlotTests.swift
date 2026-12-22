@@ -69,8 +69,8 @@ private func styledChart(_ style: String) -> String {
     let source = styledChart(##""style": {"background": "#222D36", "color": "#F0F2EF"},"##)
     let artwork = try PlotDiagramEngine.artwork(for: DiagramRequest(language: .observablePlot, source: source)).get()
     #expect(artwork.svg?.contains(##"<rect width="380" height="300" fill="#222D36"/>"##) == true)
-    // The corners lie beside the legend and below the axis; the third point lies inside the plot area.
-    for (x, y) in [(377, 3), (3, 297), (60, 60)] {
+    // The corners lie beside the legend and below the axis; the third point lies in the plot area, above the shorter bar.
+    for (x, y) in [(377, 3), (3, 297), (270, 88)] {
         let pixel = try pdfPixel(artwork, x: x, y: y)
         #expect(zip(pixel, [0x22, 0x2D, 0x36, 0xFF]).allSatisfy { abs(Int($0) - $1) <= 3 }, "\(x), \(y): \(pixel)")
     }
