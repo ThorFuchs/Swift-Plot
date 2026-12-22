@@ -27,7 +27,8 @@ let artwork = try await registry.render(DiagramRequest(language: .observablePlot
 
 The [specification format](Sources/Plot/Plot.docc/SpecificationFormat.md)
 passes Plot's options through and lists marks with `mark`, `data`, `options`
-and `transform`; [Examples](Examples/) has a dozen charts. The JavaScript
+and `transform`. The [example catalogue](Examples/Catalog/README.md) has 129
+original charts of 25 types. The JavaScript
 bundle is built from [Engine](Engine/) (`npm ci --ignore-scripts && npm run
 build`), pinned by `Engine/package-lock.json` and recorded in
 [Upstream.json](Upstream.json); third-party licences are in
