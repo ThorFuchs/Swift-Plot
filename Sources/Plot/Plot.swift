@@ -15,7 +15,7 @@ public enum Plot {
     public static let plotVersion = "0.6.19"
     /// Increases whenever this package's output can change for an equal
     /// request and an equal Plot version.
-    public static let outputRevision = 1
+    public static let outputRevision = 2
     /// The engine and the version of its output, stored in
     /// `DiagramArtwork.engineVersion` and part of every persistent cache key.
     public static let engineVersion = "plot-\(plotVersion)+swift-plot.\(outputRevision)"

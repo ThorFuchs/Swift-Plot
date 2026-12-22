@@ -134,18 +134,20 @@ function random() {
 
 // MARK: Text
 
-function measure(text, size, weight) {
-  return DOM.metrics(`${weight === "bold" ? "bold " : ""}${size}px system-ui, sans-serif`, text).width;
+const FONT_FAMILY = "system-ui, sans-serif";
+
+function measure(text, size, weight, family = FONT_FAMILY) {
+  return DOM.metrics(`${weight === "bold" ? "bold " : ""}${size}px ${family}`, text).width;
 }
 
 /// Splits text into lines no wider than `width`, breaking at spaces.
-function wrap(text, width, size, weight) {
+function wrap(text, width, size, weight, family) {
   const lines = [];
   for (const paragraph of String(text).split("\n")) {
     let line = "";
     for (const word of paragraph.split(" ")) {
       const next = line ? `${line} ${word}` : word;
-      if (line && measure(next, size, weight) > width) {
+      if (line && measure(next, size, weight, family) > width) {
         lines.push(line);
         line = word;
       } else {
@@ -165,13 +167,13 @@ const HEADINGS = {
   figcaption: {size: 11, weight: null, opacity: "0.8", gap: 6}
 };
 
-function textBlock(document, text, x, y, width, style) {
+function textBlock(document, text, x, y, width, style, family) {
   const g = document.createElementNS(SVG_NS, "g");
   g.setAttribute("font-size", style.size);
   if (style.weight) g.setAttribute("font-weight", style.weight);
   if (style.opacity) g.setAttribute("fill-opacity", style.opacity);
   g.setAttribute("text-anchor", "start");
-  const lines = wrap(text, width, style.size, style.weight);
+  const lines = wrap(text, width, style.size, style.weight, family);
   const lineHeight = Math.round(style.size * 1.25);
   lines.forEach((line, i) => {
     const t = document.createElementNS(SVG_NS, "text");
@@ -187,12 +189,12 @@ function isSVG(node) {
   return node.nodeType === 1 && node.tagName === "svg";
 }
 
-/// Lays out a swatches legend (HTML in Plot) as SVG, wrapping at `width`.
-function swatches(document, div, y, width) {
+/// Lays out a swatches legend (HTML in Plot) as SVG, wrapping at `width`, in the plot's font.
+function swatches(document, div, y, width, {family, size}) {
   const g = document.createElementNS(SVG_NS, "g");
-  g.setAttribute("font-size", 10);
+  g.setAttribute("font-size", size);
   g.setAttribute("text-anchor", "start");
-  const rowHeight = 33;
+  const rowHeight = Math.max(33, Math.ceil(size * 1.5));
   let x = 0;
   let row = 0;
   for (const span of div.children) {
@@ -201,7 +203,7 @@ function swatches(document, div, y, width) {
     const label = span.childNodes.filter((n) => n.nodeType === 3).map((n) => n.data).join("");
     const swatchWidth = swatch ? Number(swatch.getAttribute("width")) || 15 : 0;
     const swatchHeight = swatch ? Number(swatch.getAttribute("height")) || 15 : 0;
-    const itemWidth = swatchWidth + (swatch ? 5 : 0) + measure(label, 10) + 10;
+    const itemWidth = swatchWidth + (swatch ? 5 : 0) + measure(label, size, null, family) + 10;
     if (x > 0 && x + itemWidth - 10 > width) {
       x = 0;
       row++;
@@ -229,31 +231,64 @@ function compose(document, figure, foreground) {
   const plot = figure.children.find((n) => isSVG(n) && /(^| )plot-[0-9a-f]+$/.test(n.getAttribute("class") ?? ""))
     ?? figure.children.filter(isSVG).pop();
   const width = Number(plot.getAttribute("width"));
+  const font = textFont(plot);
   const parts = [];
   let y = 0;
   for (const child of figure.children) {
     if (child.tagName in HEADINGS) {
       const style = HEADINGS[child.tagName];
-      const block = textBlock(document, child.textContent, 0, y, width, style);
+      const block = textBlock(document, child.textContent, 0, y, width, style, font.family);
       parts.push(block.node);
       y += block.height + style.gap;
     } else if (child.tagName === "div") {
-      const block = swatches(document, child, y, width);
+      const block = swatches(document, child, y, width, font);
       parts.push(block.node);
       y += block.height;
     } else if (isSVG(child)) {
       child.setAttribute("x", 0);
       child.setAttribute("y", y);
       child.setAttribute("overflow", "visible");
+      // A ramp legend names its own font; the specified one wins, at the size its layout is made for.
+      if (child !== plot && font.family !== FONT_FAMILY) child.setAttribute("font-family", font.family);
       parts.push(child);
       y += Number(child.getAttribute("height")) + (child === plot ? 0 : 5);
     }
   }
   const height = Math.ceil(y);
-  return root(document, parts, width, height, foreground);
+  return root(document, parts, plot, width, height, foreground);
 }
 
-function root(document, children, width, height, foreground) {
+/// Text properties of `style` that titles, legends and captions share with the plot. The size isn't
+/// one of them: headings have their own, and `swatches` applies it to the legend.
+const SHARED_TEXT_STYLE = ["color", "font-family", "font-style", "font-weight"];
+
+/// The font that `style` gives the plot, for the text this engine lays out.
+function textFont(plot) {
+  const size = /^\s*(\d*\.?\d+)(px)?\s*$/.exec(plot.style.getPropertyValue("font-size"));
+  return {
+    family: plot.style.getPropertyValue("font-family") || FONT_FAMILY,
+    size: size && Number(size[1]) > 0 ? Number(size[1]) : 10
+  };
+}
+
+/// Takes a plain background color off the plot and returns it as a rectangle, or null. CSS paints
+/// `background` only on an outermost <svg>, and PDF renderers don't paint it at all. Other
+/// backgrounds, such as images, can't be a fill and stay where they are.
+function takeBackground(document, plot, width, height) {
+  for (const property of ["background-color", "background"]) {
+    const value = plot.style.getPropertyValue(property);
+    if (!value || !(d3color(value)?.opacity > 0)) continue;
+    plot.style.removeProperty(property);
+    const rect = document.createElementNS(SVG_NS, "rect");
+    rect.setAttribute("width", width);
+    rect.setAttribute("height", height);
+    rect.setAttribute("fill", value);
+    return rect;
+  }
+  return null;
+}
+
+function root(document, children, plot, width, height, foreground) {
   const svg = document.createElementNS(SVG_NS, "svg");
   svg.setAttribute("xmlns", SVG_NS);
   svg.setAttribute("xmlns:xlink", "http://www.w3.org/1999/xlink");
@@ -262,7 +297,13 @@ function root(document, children, width, height, foreground) {
   svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
   svg.setAttribute("color", foreground);
   svg.setAttribute("fill", "currentColor");
-  svg.setAttribute("font-family", "system-ui, sans-serif");
+  svg.setAttribute("font-family", FONT_FAMILY);
+  for (const property of SHARED_TEXT_STYLE) {
+    const value = plot.style.getPropertyValue(property);
+    if (value) svg.style.setProperty(property, value);
+  }
+  const background = takeBackground(document, plot, width, height);
+  if (background) svg.appendChild(background);
   for (const child of children) svg.appendChild(child);
   return svg;
 }
@@ -278,8 +319,26 @@ function walk(node, visit) {
   }
 }
 
+/// Replaces every CSS `light-dark(a, b)`, which SVG and PDF renderers read as no color or black, with
+/// the color of the appearance. Plot fills boxes with one by default.
+function resolveLightDark(value, dark) {
+  const name = "light-dark(";
+  for (let start; (start = value.lastIndexOf(name)) >= 0;) {
+    let depth = 0, comma = -1, end = start + name.length;
+    for (; end < value.length && !(value[end] === ")" && depth === 0); end++) {
+      if (value[end] === "(") depth++;
+      else if (value[end] === ")") depth--;
+      else if (value[end] === "," && depth === 0) comma = end;
+    }
+    if (comma < 0 || end === value.length) return value;
+    const color = dark ? value.slice(comma + 1, end) : value.slice(start + name.length, comma);
+    value = value.slice(0, start) + color.trim() + value.slice(end + 1);
+  }
+  return value;
+}
+
 /// Removes what a static SVG can't use and makes IDs and colors deterministic.
-function finish(svg, {idPrefix, background}) {
+function finish(svg, {idPrefix, background, dark}) {
   const ids = new Map();
   walk(svg, (el) => {
     if (el.tagName === "style" || el.tagName === "title" && el.parentNode?.tagName === "text" && el.parentNode.textContent.startsWith("\u26A0")) {
@@ -297,14 +356,14 @@ function finish(svg, {idPrefix, background}) {
       el.setAttribute("id", renamed);
     }
   });
-  const rewrite = (value) => value
+  const rewrite = (value) => resolveLightDark(value, dark)
     .replace(/url\(#([^)]+)\)/g, (match, id) => ids.has(id) ? `url(#${ids.get(id)})` : match)
     .replace(/var\(--plot-background\)/g, background);
   walk(svg, (el) => {
     for (const [name, value] of el.attributes) {
       if (name === "href" || name === "xlink:href") {
         if (value.startsWith("#") && ids.has(value.slice(1))) el.attributes.set(name, `#${ids.get(value.slice(1))}`);
-      } else if (value.includes("url(#") || value.includes("var(--plot-background)")) {
+      } else if (value.includes("url(#") || value.includes("var(--plot-background)") || value.includes("light-dark(")) {
         el.attributes.set(name, rewrite(value));
       }
     }
@@ -351,11 +410,11 @@ function render(source, options = {}) {
       const height = Number(result.getAttribute("height"));
       result.setAttribute("x", 0);
       result.setAttribute("y", 0);
-      svg = root(document, [result], width, height, foreground);
+      svg = root(document, [result], result, width, height, foreground);
     } else {
       svg = compose(document, result, foreground);
     }
-    finish(svg, {idPrefix: options.idPrefix ?? "plot-", background});
+    finish(svg, {idPrefix: options.idPrefix ?? "plot-", background, dark});
     return {
       svg: svg.outerHTML,
       width: Number(svg.getAttribute("width")),

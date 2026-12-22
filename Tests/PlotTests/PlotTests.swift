@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import CoreGraphics
 import Foundation
 import Testing
 @testable import Plot
@@ -52,6 +53,46 @@ func rendersExample(_ name: String) throws {
     #expect(dark.svg.contains(#"id="chart-70""#) && dark.svg.contains("url(#chart-70)"))
     #expect(dark.width == 300 && dark.height == 200)
     #expect(try renderer.svg(source).svg.contains(#"color="black""#))
+}
+
+/// The issue's chart: a dark background, light text and a legend above the plot.
+private func styledChart(_ style: String) -> String {
+    #"""
+    {"width": 380, "height": 262, \#(style)
+     "color": {"domain": ["Partner", "Direkt"], "range": ["#ACD2BD", "#B5D2F0"], "legend": true},
+     "marks": [{"mark": "barY", "data": [{"segment": "Partner", "value": 75}, {"segment": "Direkt", "value": 125}],
+                "options": {"x": "segment", "y": "value", "fill": "segment"}}]}
+    """#
+}
+
+@Test func backgroundFillsSVGAndPDFWithALegend() throws {
+    let source = styledChart(##""style": {"background": "#222D36", "color": "#F0F2EF"},"##)
+    let artwork = try PlotDiagramEngine.artwork(for: DiagramRequest(language: .observablePlot, source: source)).get()
+    #expect(artwork.svg?.contains(##"<rect width="380" height="300" fill="#222D36"/>"##) == true)
+    // The corners lie beside the legend and below the axis; the third point lies in the plot area, above the shorter bar.
+    for (x, y) in [(377, 3), (3, 297), (270, 88)] {
+        let pixel = try pdfPixel(artwork, x: x, y: y)
+        #expect(zip(pixel, [0x22, 0x2D, 0x36, 0xFF]).allSatisfy { abs(Int($0) - $1) <= 3 }, "\(x), \(y): \(pixel)")
+    }
+}
+
+@Test func drawingsWithoutABackgroundStayTransparent() throws {
+    let request = DiagramRequest(language: .observablePlot, source: styledChart(""))
+    let artwork = try PlotDiagramEngine.artwork(for: request).get()
+    #expect(try pdfPixel(artwork, x: 377, y: 3)[3] == 0)
+}
+
+/// The RGBA value of the point (`x`, `y`), from the top left, of the artwork's PDF page on a clear bitmap.
+private func pdfPixel(_ artwork: DiagramArtwork, x: Int, y: Int) throws -> [UInt8] {
+    let provider = try #require(CGDataProvider(data: artwork.pdf as CFData))
+    let page = try #require(CGPDFDocument(provider)?.page(at: 1))
+    let width = Int(artwork.width), height = Int(artwork.height)
+    let space = try #require(CGColorSpace(name: CGColorSpace.sRGB))
+    let context = try #require(CGContext(data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: width * 4,
+                                         space: space, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+    context.drawPDFPage(page)
+    let bytes = try #require(context.data).assumingMemoryBound(to: UInt8.self)
+    return (0..<4).map { bytes[(y * width + x) * 4 + $0] }
 }
 
 @Test func rejectsInvalidSpecifications() {

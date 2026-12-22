@@ -3,7 +3,7 @@
   "version": "0.6.19",
   "npmIntegrity": "sha512-8Tg8+doIBDKTG6gL9Px7Tws+Tuni+bwjhaJufAKR3V8HFi2dtGQf57fH0UKwOrMYgjmEdX2PP1E4LIi7gyhgYw==",
   "bundle": {
-    "Sources/Plot/Resources/plot-engine.js": "95a874a90df863bc3da2cbdf27c313c3f87ce23d216f914da2116a45927bc4ad"
+    "Sources/Plot/Resources/plot-engine.js": "1e366108b0bd215af48674c92131dc7493408e4f5728bface0ce9fdd6d4db5f4"
   },
   "bundledPackages": {
     "@observablehq/plot": "0.6.19",
