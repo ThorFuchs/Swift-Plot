@@ -49,7 +49,11 @@ or a number of milliseconds since 1970.
 ### Output
 
 The SVG is drawn for a transparent background in `currentColor`, which is
-black for the light appearance and white for the dark one. Titles, subtitles,
+black for the light appearance and white for the dark one. A color in
+`style.background` fills the whole drawing, titles and legends included, in
+SVG and PDF; other CSS backgrounds, such as gradients, aren't drawn. The
+`color` and font of `style` apply to titles, legends and captions too, and
+its `fontSize`, in pixels, to swatch legends. Titles, subtitles,
 captions and swatch legends, which Plot makes as HTML, are laid out as SVG
 text measured with CoreText; continuous legends and raster marks embed PNG
 images. IDs take ``PlotOptions/idPrefix``, and randomness is seeded, so equal

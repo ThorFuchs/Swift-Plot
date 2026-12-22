@@ -50,6 +50,37 @@ test("appearance sets the foreground color", () => {
   assert.match(engine.render(spec, {appearance: "dark"}).svg, /^<svg[^>]* color="white"/);
 });
 
+const styled = (style, color = {legend: true}) => JSON.stringify({
+  width: 380, height: 262, title: "Sales", style,
+  color: {domain: ["Partner", "Direkt"], range: ["#ACD2BD", "#B5D2F0"], ...color},
+  marks: [{mark: "barY", data: [{segment: "Partner", value: 75}, {segment: "Direkt", value: 125}], options: {x: "segment", y: "value", fill: "segment"}}]
+});
+
+test("the background fills the whole drawing, legend and title included", () => {
+  for (const spec of [styled({background: "#222D36"}), styled({backgroundColor: "#222D36"}), styled({background: "#222D36"}, {legend: false})]) {
+    const {svg, width, height} = engine.render(spec);
+    assert.match(svg, new RegExp(`^<svg[^>]*><rect width="${width}" height="${height}" fill="#222D36"/>`));
+    assert.doesNotMatch(svg, /background/);
+  }
+  const plain = JSON.stringify({style: {background: "tomato"}, marks: [{mark: "ruleY", data: [0]}]});
+  assert.match(engine.render(plain).svg, /^<svg[^>]*><rect width="640" height="\d+" fill="tomato"\/>/);
+});
+
+test("without a background color the drawing stays transparent", () => {
+  for (const style of [undefined, {color: "red"}, {background: "none"}, {background: "transparent"}]) {
+    assert.doesNotMatch(engine.render(styled(style)).svg, /^<svg[^>]*><rect/);
+  }
+});
+
+test("titles and legends take the specified text style", () => {
+  const {svg} = engine.render(styled({color: "#F0F2EF", fontFamily: "Georgia", fontSize: "14px"}));
+  assert.match(svg, /^<svg[^>]* style="color:#F0F2EF;font-family:Georgia"/);
+  assert.match(svg, /<g font-size="14" text-anchor="start"><svg[^]*?>Partner<\/text>/);
+  assert.match(engine.render(styled()).svg, /<g font-size="10" text-anchor="start"><svg/);
+  const ramp = {title: "Ramp", style: {fontFamily: "Georgia"}, color: {legend: true}, marks: [{mark: "dot", data: [1, 2], options: {x: [1, 2], fill: [1, 2]}}]};
+  assert.doesNotMatch(engine.render(JSON.stringify(ramp)).svg.replace(/^<svg[^>]*>/, "").replace(/<svg class="plot-[^]*/, ""), /system-ui/);
+});
+
 test("default size comes from the options", () => {
   const spec = JSON.stringify({marks: [{mark: "ruleY", data: [0]}]});
   const result = engine.render(spec, {width: 300, height: 200});
