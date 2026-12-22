@@ -319,8 +319,26 @@ function walk(node, visit) {
   }
 }
 
+/// Replaces every CSS `light-dark(a, b)`, which SVG and PDF renderers read as no color or black, with
+/// the color of the appearance. Plot fills boxes with one by default.
+function resolveLightDark(value, dark) {
+  const name = "light-dark(";
+  for (let start; (start = value.lastIndexOf(name)) >= 0;) {
+    let depth = 0, comma = -1, end = start + name.length;
+    for (; end < value.length && !(value[end] === ")" && depth === 0); end++) {
+      if (value[end] === "(") depth++;
+      else if (value[end] === ")") depth--;
+      else if (value[end] === "," && depth === 0) comma = end;
+    }
+    if (comma < 0 || end === value.length) return value;
+    const color = dark ? value.slice(comma + 1, end) : value.slice(start + name.length, comma);
+    value = value.slice(0, start) + color.trim() + value.slice(end + 1);
+  }
+  return value;
+}
+
 /// Removes what a static SVG can't use and makes IDs and colors deterministic.
-function finish(svg, {idPrefix, background}) {
+function finish(svg, {idPrefix, background, dark}) {
   const ids = new Map();
   walk(svg, (el) => {
     if (el.tagName === "style" || el.tagName === "title" && el.parentNode?.tagName === "text" && el.parentNode.textContent.startsWith("\u26A0")) {
@@ -338,14 +356,14 @@ function finish(svg, {idPrefix, background}) {
       el.setAttribute("id", renamed);
     }
   });
-  const rewrite = (value) => value
+  const rewrite = (value) => resolveLightDark(value, dark)
     .replace(/url\(#([^)]+)\)/g, (match, id) => ids.has(id) ? `url(#${ids.get(id)})` : match)
     .replace(/var\(--plot-background\)/g, background);
   walk(svg, (el) => {
     for (const [name, value] of el.attributes) {
       if (name === "href" || name === "xlink:href") {
         if (value.startsWith("#") && ids.has(value.slice(1))) el.attributes.set(name, `#${ids.get(value.slice(1))}`);
-      } else if (value.includes("url(#") || value.includes("var(--plot-background)")) {
+      } else if (value.includes("url(#") || value.includes("var(--plot-background)") || value.includes("light-dark(")) {
         el.attributes.set(name, rewrite(value));
       }
     }
@@ -396,7 +414,7 @@ function render(source, options = {}) {
     } else {
       svg = compose(document, result, foreground);
     }
-    finish(svg, {idPrefix: options.idPrefix ?? "plot-", background});
+    finish(svg, {idPrefix: options.idPrefix ?? "plot-", background, dark});
     return {
       svg: svg.outerHTML,
       width: Number(svg.getAttribute("width")),

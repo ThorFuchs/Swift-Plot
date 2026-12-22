@@ -50,6 +50,16 @@ test("appearance sets the foreground color", () => {
   assert.match(engine.render(spec, {appearance: "dark"}).svg, /^<svg[^>]* color="white"/);
 });
 
+test("light-dark() colors become the color of the appearance", () => {
+  const box = JSON.stringify({marks: [{mark: "boxY", data: [1, 2, 3, 4, 9]}]});
+  assert.match(engine.render(box).svg, /<g aria-label="bar" fill="#ccc"/);
+  assert.match(engine.render(box, {appearance: "dark"}).svg, /<g aria-label="bar" fill="#555"/);
+  const own = JSON.stringify({marks: [{mark: "ruleY", data: [0], options: {stroke: "light-dark(rgb(1, 2, 3), light-dark(red, rgba(4, 5, 6, 0.5)))"}}]});
+  assert.match(engine.render(own).svg, /stroke="rgb\(1, 2, 3\)"/);
+  assert.match(engine.render(own, {appearance: "dark"}).svg, /stroke="rgba\(4, 5, 6, 0.5\)"/);
+  for (const spec of [box, own]) assert.doesNotMatch(engine.render(spec).svg, /light-dark/);
+});
+
 const styled = (style, color = {legend: true}) => JSON.stringify({
   width: 380, height: 262, title: "Sales", style,
   color: {domain: ["Partner", "Direkt"], range: ["#ACD2BD", "#B5D2F0"], ...color},
