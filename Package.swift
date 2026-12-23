@@ -15,7 +15,7 @@ let package = Package(
         .library(name: "Plot", targets: ["Plot"]),
     ],
     dependencies: [
-        .package(url: "https://github.com/ThorFuchs/Swift-DiagramKit.git", .upToNextMinor(from: "0.3.0")),
+        .package(url: "https://github.com/ThorFuchs/Swift-DiagramKit.git", from: "0.3.0"),
         .package(url: "https://github.com/ThorFuchs/Swift-VectorKit.git", from: "0.1.0"),
     ],
     targets: [
