@@ -2,6 +2,7 @@
 import DiagramKitWeb
 import Foundation
 import JavaScriptCore
+import VectorKit
 
 /// How a specification is drawn, besides the specification itself.
 public struct PlotOptions: Hashable, Sendable {
@@ -14,6 +15,13 @@ public struct PlotOptions: Hashable, Sendable {
     /// A prefix for the IDs in the SVG (clip paths, patterns, gradients), so
     /// several charts can share one HTML page. Nil uses `plot-`.
     public var idPrefix: String?
+    /// Whether lines and areas are exact or drawn as in a notebook.
+    ///
+    /// The notebook look draws wavering lines and hatched areas on the same
+    /// layout, in the system's handwriting font, Noteworthy, where the
+    /// specification sets no font. Areas stay plain where hatching would harm
+    /// reading, such as under light text and in contours and maps.
+    public var look: DiagramLook = .normal
 
     public init(appearance: DiagramAppearance = .light, defaultSize: DiagramSize? = nil, idPrefix: String? = nil) {
         self.appearance = appearance
@@ -67,9 +75,19 @@ public final class PlotRenderer: @unchecked Sendable {
     private let lock = NSLock()
     /// Guarded by `lock`.
     private var context: JSContext?
+    /// Lays out charts with the notebook look: the same Plot, measuring its
+    /// default font as handwriting. Guarded by `lock`.
+    private var notebookRenderer: PlotRenderer?
+
+    /// The font Plot's SVG names where the specification sets none; see `FONT_FAMILY` in Engine/src/engine.js.
+    static let defaultFontFamily = "system-ui, sans-serif"
+
+    /// The system fonts and the handwriting font, for PDF of the notebook look.
+    static let notebookFonts = VectorFontSet.coreText(families: VectorFontSet.commonFamilies + [WebNotebook.fontFamily])
 
     /// Creates a renderer with its own JavaScript context.
-    /// - Parameter measurer: Measures text for titles and legends.
+    /// - Parameter measurer: Measures text for titles and legends. The notebook
+    ///   look measures in its own font.
     public init(measurer: WebTextMeasurer = .system) {
         self.measurer = measurer
     }
@@ -80,6 +98,7 @@ public final class PlotRenderer: @unchecked Sendable {
     ///   ``DiagramError/invalidOptions(_:)`` for an invalid ID prefix or size,
     ///   and ``DiagramError/engine(_:)`` if the engine fails.
     public func svg(_ source: String, options: PlotOptions = PlotOptions()) throws(DiagramError) -> PlotSVG {
+        if options.look == .notebook { return try notebookSVG(source, options: options) }
         guard source.count <= Plot.maximumSourceLength else { throw .tooLong(limit: Plot.maximumSourceLength) }
         var arguments: [String: Any] = ["appearance": options.appearance.rawValue]
         if let prefix = options.idPrefix {
@@ -122,6 +141,30 @@ public final class PlotRenderer: @unchecked Sendable {
         return PlotSVG(svg: svg, width: width, height: height, warnings: value["warnings"] as? [String] ?? [])
     }
 
+    /// Renders a specification in handwriting and redraws its shapes as if by hand.
+    private func notebookSVG(_ source: String, options: PlotOptions) throws(DiagramError) -> PlotSVG {
+        var exact = options
+        exact.look = .normal
+        var chart = try rendererForNotebook().svg(source, options: exact)
+        let named = chart.svg.replacingOccurrences(of: "font-family=\"\(Self.defaultFontFamily)\"",
+                                                   with: "font-family=\"\(WebNotebook.fontFamily), sans-serif\"")
+        chart.svg = try WebNotebook.shared.svg(named)
+        return chart
+    }
+
+    private func rendererForNotebook() -> PlotRenderer {
+        lock.lock()
+        defer { lock.unlock() }
+        if let notebookRenderer { return notebookRenderer }
+        let renderer = PlotRenderer(measurer: WebTextMeasurer { font in
+            var font = font
+            if font.isGenericFamily && !font.isMonospaced { font.family = WebNotebook.fontFamily }
+            return WebTextMeasurer.systemFont(font)
+        })
+        notebookRenderer = renderer
+        return renderer
+    }
+
     /// Loads Plot ahead of the first chart. Failures are reported by the next render.
     public func prewarm() {
         lock.lock()
@@ -134,6 +177,7 @@ public final class PlotRenderer: @unchecked Sendable {
         lock.lock()
         defer { lock.unlock() }
         context = nil
+        notebookRenderer = nil
     }
 
     /// The version Plot reports, for tests.

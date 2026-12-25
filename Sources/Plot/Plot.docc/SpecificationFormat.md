@@ -59,6 +59,13 @@ text measured with CoreText; continuous legends and raster marks embed PNG
 images. IDs take ``PlotOptions/idPrefix``, and randomness is seeded, so equal
 specifications draw equal bytes.
 
+### The notebook look
+
+``PlotOptions/look`` set to `.notebook`, or `DiagramStyle.look` in a request,
+draws wavering lines and hatched areas on the same layout. Text that has no
+font of its own is set in Noteworthy, the handwriting font of the system. Areas
+stay plain where hatching would harm reading, as in contours and maps.
+
 ### Limits
 
 A specification is at most ``Plot/maximumSourceLength`` characters. Plot
