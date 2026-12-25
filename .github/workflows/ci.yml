@@ -15,7 +15,7 @@ concurrency:
 
 env:
   # The Swift-DiagramKit release whose browser surface (DiagramKitWeb scripts) the engine runs on; keep in step with Package.swift.
-  DIAGRAMKIT_REF: 0.3.0
+  DIAGRAMKIT_REF: claude/project-thread-skdj3g
 
 jobs:
   engine:

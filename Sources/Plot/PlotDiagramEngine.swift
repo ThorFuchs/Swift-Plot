@@ -42,9 +42,11 @@ public final class PlotDiagramEngine: DiagramEngine {
     }
 
     /// The options a request draws with. `chartSize` is the default size:
-    /// a width or height in the specification wins.
+    /// a width or height in the specification wins. Of the style, it reads the look.
     public nonisolated static func options(for request: DiagramRequest) -> PlotOptions {
-        PlotOptions(appearance: request.appearance, defaultSize: request.chartSize, idPrefix: request.idPrefix)
+        var options = PlotOptions(appearance: request.appearance, defaultSize: request.chartSize, idPrefix: request.idPrefix)
+        options.look = request.style?.look ?? .normal
+        return options
     }
 
     public func render(_ request: DiagramRequest) async throws -> DiagramArtwork {
@@ -86,7 +88,10 @@ public final class PlotDiagramEngine: DiagramEngine {
                                            vectorRenderer: VectorRenderer = VectorRenderer())
         -> Result<DiagramArtwork, DiagramError> {
         do throws(DiagramError) {
-            let chart = try renderer.svg(request.source, options: options(for: request))
+            let options = options(for: request)
+            let chart = try renderer.svg(request.source, options: options)
+            var vectorRenderer = vectorRenderer
+            if options.look == .notebook { vectorRenderer.fonts = PlotRenderer.notebookFonts }
             let pdf: VectorPDF
             do {
                 pdf = try vectorRenderer.pdf(from: chart.svg)

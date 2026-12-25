@@ -55,6 +55,27 @@ func rendersExample(_ name: String) throws {
     #expect(try renderer.svg(source).svg.contains(#"color="black""#))
 }
 
+@Test func drawsTheNotebookLook() async throws {
+    let source = try #require(examples.first { $0.name == "scatter.plot.json" }?.source)
+    let renderer = PlotRenderer()
+    var options = PlotOptions()
+    let exact = try renderer.svg(source, options: options)
+    options.look = .notebook
+    let drawn = try renderer.svg(source, options: options)
+    #expect(drawn.svg.contains(#"font-family="\#(WebNotebook.fontFamily), sans-serif""#))
+    #expect(drawn.svg.contains(">Adelie</text>") && XMLParser(data: Data(drawn.svg.utf8)).parse())
+    #expect(try renderer.svg(source, options: options) == drawn, "deterministic")
+    #expect(try renderer.svg(source) == exact && !exact.svg.contains(WebNotebook.fontFamily))
+
+    let plain = DiagramRequest(language: .observablePlot, source: source)
+    var styled = plain
+    styled.style = DiagramStyle()
+    styled.style?.look = .notebook
+    #expect(PlotDiagramEngine.options(for: styled).look == .notebook && PlotDiagramEngine.options(for: plain).look == .normal)
+    let artwork = try PlotDiagramEngine.artwork(for: styled).get()
+    #expect(artwork.svg == drawn.svg && artwork.pdf.starts(with: Array("%PDF".utf8)))
+}
+
 /// The issue's chart: a dark background, light text and a legend above the plot.
 private func styledChart(_ style: String) -> String {
     #"""
